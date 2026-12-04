@@ -4,9 +4,11 @@ namespace Tests;
 
 use App\Models\Tenant;
 use App\Models\User;
+use App\Tenancy\TenantManager;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\View;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -47,6 +49,18 @@ abstract class TestCase extends BaseTestCase
         }
 
         return parent::actingAs($user, $guard);
+    }
+
+    /**
+     * Fija el restaurante "en contexto" sin pasar por HTTP: para probar
+     * acciones y componentes Livewire (Livewire::test no corre ResolveTenant).
+     */
+    protected function inTenant(Tenant $tenant): static
+    {
+        app(TenantManager::class)->setTenant($tenant);
+        View::share('currentTenant', $tenant);
+
+        return $this->onTenant($tenant);
     }
 
     /**

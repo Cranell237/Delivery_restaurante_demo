@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\FindRestaurantController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StorefrontController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +39,13 @@ Route::middleware(['tenant', 'auth'])->group(function () {
     Route::view('/deliveries', 'courier.deliveries.index')
         ->middleware('role:courier')
         ->name('deliveries.index');
+
+    // Cliente (Fase 7): checkout, confirmación y direcciones.
+    Route::middleware('role:customer')->group(function () {
+        Route::get('/checkout', [StorefrontController::class, 'checkout'])->name('checkout');
+        Route::resource('addresses', AddressController::class)->only(['index', 'store', 'update', 'destroy']);
+    });
+    Route::get('/orders/{order}', [StorefrontController::class, 'order'])->name('orders.show');
 
     /*
     | Panel del restaurante (Fase 6). Las Policies deciden el detalle;

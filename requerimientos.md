@@ -66,13 +66,13 @@
 - [x] Tests de la Fase 6: configuración, horarios, pausa, zonas, menú, modificadores y personal (31 tests, `tests/Feature/Admin`)
 
 ## 7. Catálogo, carrito y checkout
-- [ ] Menú público con estado abierto/cerrado (RF-CAT-01, 05)
-- [ ] Carrito Livewire en sesión (RF-CAT-02…04)
-- [ ] Direcciones del cliente (RF-CLI-04)
-- [ ] Acciones `CalculateOrderTotals` + `PlaceOrder` (transacción, RN-01…RN-09, RN-20…RN-28, RN-50…RN-52)
-- [ ] Pago en efectivo y tarjeta simulada (RN-30…RN-33)
-- [ ] Pantalla de confirmación (RF-CHK-08)
-- [ ] Tests de checkout (HU-04)
+- [x] Menú público con estado abierto/cerrado (RF-CAT-01, 05)
+- [x] Carrito Livewire en sesión (RF-CAT-02…04)
+- [x] Direcciones del cliente (RF-CLI-04)
+- [x] Acciones `CalculateOrderTotals` + `PlaceOrder` (transacción, RN-01…RN-09, RN-20…RN-28, RN-50…RN-52)
+- [x] Pago en efectivo y tarjeta simulada (RN-30…RN-32; RN-33 reembolso al cancelar → Fase 8)
+- [x] Pantalla de confirmación (RF-CHK-08)
+- [x] Tests de checkout (HU-04): 34 tests en `tests/Feature/Checkout` — el correo de confirmación de HU-04 queda para la Fase 10 (eventos y colas)
 
 ## 8. Gestión de pedidos y reparto
 - [ ] `OrderStatus::canTransitionTo()` + acción `TransitionOrder` con `lockForUpdate` e historial (RN-10…RN-16)

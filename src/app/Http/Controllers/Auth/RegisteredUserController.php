@@ -2,50 +2,56 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Actions\RegisterCustomer;
+use App\Actions\RegisterRestaurant;
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use Illuminate\Auth\Events\Registered;
+use App\Http\Requests\Auth\RegisterCustomerRequest;
+use App\Http\Requests\Auth\RegisterRestaurantRequest;
+use App\Tenancy\TenantManager;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+/**
+ * /register cambia según el dominio (HU-01):
+ * - dominio central → registro de restaurante (RF-TEN-02);
+ * - subdominio de un restaurante → registro de cliente (RF-AUT-02).
+ */
 class RegisteredUserController extends Controller
 {
-    /**
-     * Display the registration view.
-     */
+    public function __construct(private TenantManager $tenancy) {}
+
     public function create(): View
     {
-        return view('auth.register');
+        return $this->tenancy->check()
+            ? view('auth.register')
+            : view('auth.register-restaurant');
     }
 
-    /**
-     * Handle an incoming registration request.
-     *
-     * @throws ValidationException
-     */
-    public function store(Request $request): RedirectResponse
+    public function store(): RedirectResponse
     {
-        $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
-        ]);
+        // La Form Request se resuelve aquí (y se valida al resolverse)
+        // porque cuál corresponde depende del dominio.
+        return $this->tenancy->check()
+            ? $this->registerCustomer(app(RegisterCustomerRequest::class), app(RegisterCustomer::class))
+            : $this->registerRestaurant(app(RegisterRestaurantRequest::class), app(RegisterRestaurant::class));
+    }
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
+    private function registerRestaurant(RegisterRestaurantRequest $request, RegisterRestaurant $action): RedirectResponse
+    {
+        $tenant = $action->handle($request->validated());
 
-        event(new Registered($user));
+        // RF-TEN-03: a iniciar sesión en el subdominio nuevo.
+        return redirect()->away($tenant->url('/login?registered=1'));
+    }
+
+    private function registerCustomer(RegisterCustomerRequest $request, RegisterCustomer $action): RedirectResponse
+    {
+        $user = $action->handle($request->validated());
 
         Auth::login($user);
+        $request->session()->regenerate();
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect()->route($user->homeRoute());
     }
 }

@@ -17,6 +17,12 @@
         </div>
 
         <div class="flex flex-col gap-xs">
+            <x-input-label for="phone" :value="__('Teléfono')" />
+            <x-text-input id="phone" type="tel" name="phone" :value="old('phone')" :has-error="$errors->has('phone')" placeholder="0991234567" required autocomplete="tel" />
+            <x-input-error :messages="$errors->get('phone')" />
+        </div>
+
+        <div class="flex flex-col gap-xs">
             <x-input-label for="password" :value="__('Password')" />
             <x-text-input id="password" type="password" name="password" :has-error="$errors->has('password')" required autocomplete="new-password" />
             <x-input-error :messages="$errors->get('password')" />

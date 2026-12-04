@@ -62,6 +62,19 @@ docker compose cp app:/var/www/html/vendor/. src/vendor
 | http://localhost:8026 | Bandeja de correos (Mailpit) |
 | `localhost:5435` | PostgreSQL (`delivery_demo` / `delivery` / `secret`) |
 
+## Restaurantes y usuarios demo
+
+Cada restaurante vive en su subdominio: `http://{slug}.localhost:8002` (los navegadores resuelven `*.localhost` sin tocar el archivo hosts). Todos los usuarios demo tienen la contraseña **`password`**.
+
+| Restaurante | URL | Usuarios |
+|---|---|---|
+| Pizzería Don Mario | http://pizzeria.localhost:8002 | `admin@pizzeria.test`, `staff@pizzeria.test`, `courier@pizzeria.test`, `cliente@pizzeria.test` |
+| Sushi Nikko | http://sushi.localhost:8002 | `admin@sushi.test`, `staff@sushi.test`, `courier@sushi.test`, `cliente@sushi.test` |
+
+- El email es único **por restaurante**: un usuario de `sushi` no puede entrar en `pizzeria`.
+- Después del login: admin/staff → tablero de pedidos; courier → mis entregas; cliente → menú.
+- En el dominio central (http://localhost:8002) se registra un restaurante nuevo; queda en `{nombre-en-slug}.localhost:8002`.
+
 ## Comandos útiles
 
 ```bash

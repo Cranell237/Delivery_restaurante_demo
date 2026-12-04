@@ -1,6 +1,10 @@
 <x-guest-layout>
     <x-slot:title>{{ __('Log in') }}</x-slot:title>
 
+    @if (request()->boolean('registered'))
+        <x-alert type="success">{{ __('¡Tu restaurante está listo! Inicia sesión con el correo y la contraseña que registraste.') }}</x-alert>
+    @endif
+
     <x-auth-session-status :status="session('status')" />
 
     <form method="POST" action="{{ route('login') }}" class="flex flex-col gap-md">

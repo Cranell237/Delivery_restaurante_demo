@@ -16,6 +16,9 @@ return [
     // Moneda por defecto para un restaurante nuevo (SUP-03).
     'default_currency' => env('DELIVERY_DEFAULT_CURRENCY', 'USD'),
 
+    // RF-TEN-02: subdominios que no se pueden asignar a un restaurante.
+    'reserved_slugs' => ['www', 'admin', 'api', 'app', 'mail', 'mailpit', 'static', 'assets'],
+
     'orders' => [
         // RN-42 / RF-AUTO-01: minutos que un pedido puede seguir "pendiente"
         // antes de que el scheduler lo rechace automáticamente.

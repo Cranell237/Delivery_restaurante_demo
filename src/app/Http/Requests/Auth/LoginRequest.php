@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
+use App\Tenancy\TenantManager;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -42,7 +44,13 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        // El global scope de BelongsToTenant limita la búsqueda al restaurante
+        // del subdominio (RF-AUT-03) y un usuario inactivo no entra (RN-62).
+        if (! Auth::attemptWhen(
+            $this->only('email', 'password'),
+            fn (User $user) => $user->is_active,
+            $this->boolean('remember'),
+        )) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -81,6 +89,8 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        return Str::transliterate(
+            app(TenantManager::class)->id().'|'.Str::lower($this->string('email')).'|'.$this->ip()
+        );
     }
 }

@@ -28,6 +28,7 @@ class EmailVerificationTest extends TestCase
 
         Event::fake();
 
+        URL::forceRootUrl('http://'.$user->tenant->host());
         $verificationUrl = URL::temporarySignedRoute(
             'verification.verify',
             now()->addMinutes(60),
@@ -45,6 +46,7 @@ class EmailVerificationTest extends TestCase
     {
         $user = User::factory()->unverified()->create();
 
+        URL::forceRootUrl('http://'.$user->tenant->host());
         $verificationUrl = URL::temporarySignedRoute(
             'verification.verify',
             now()->addMinutes(60),

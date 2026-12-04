@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Tenancy\TenantManager;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +13,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Un solo contexto de tenant por request (RNF-MAN-03).
+        $this->app->singleton(TenantManager::class);
     }
 
     /**
@@ -19,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Valor por defecto; ResolveTenant lo reemplaza en cada request web.
+        View::share('currentTenant', null);
     }
 }

@@ -2,9 +2,58 @@
 
 namespace Tests;
 
+use App\Models\Tenant;
+use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
-    //
+    /**
+     * Host al que se envían las peticiones con URL relativa. null = dominio central.
+     */
+    protected ?string $testHost = null;
+
+    /**
+     * Las siguientes peticiones van al subdominio del restaurante:
+     * $this->onTenant($tenant)->get('/login') → http://{slug}.localhost/login
+     */
+    protected function onTenant(Tenant $tenant): static
+    {
+        $this->testHost = $tenant->host();
+
+        return $this;
+    }
+
+    /**
+     * Las siguientes peticiones van al dominio central.
+     */
+    protected function onCentral(): static
+    {
+        $this->testHost = null;
+
+        return $this;
+    }
+
+    /**
+     * actingAs() también fija el subdominio del restaurante del usuario,
+     * porque las rutas autenticadas solo existen dentro de un tenant.
+     */
+    public function actingAs(Authenticatable $user, $guard = null)
+    {
+        if ($user instanceof User && $user->tenant) {
+            $this->onTenant($user->tenant);
+        }
+
+        return parent::actingAs($user, $guard);
+    }
+
+    protected function prepareUrlForRequest($uri)
+    {
+        if ($this->testHost && ! str_starts_with($uri, 'http')) {
+            $uri = 'http://'.$this->testHost.'/'.ltrim($uri, '/');
+        }
+
+        return parent::prepareUrlForRequest($uri);
+    }
 }

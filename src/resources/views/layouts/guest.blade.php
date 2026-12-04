@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ isset($title) ? $title.' · ' : '' }}{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ isset($title) ? $title.' · ' : '' }}{{ $currentTenant?->name ?? config('app.name', 'Laravel') }}</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -30,7 +30,8 @@
                     <a href="{{ url('/') }}">
                         <x-application-logo class="w-12 h-12 shadow-sm rounded-full" />
                     </a>
-                    <p class="font-headline text-title-lg text-on-surface">{{ config('app.name') }}</p>
+                    {{-- En el subdominio se muestra el restaurante; en el dominio central, la plataforma --}}
+                    <p class="font-headline text-title-lg text-on-surface">{{ $currentTenant?->name ?? config('app.name') }}</p>
                 </div>
 
                 <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-lg sm:p-xl shadow-sm flex flex-col gap-lg">

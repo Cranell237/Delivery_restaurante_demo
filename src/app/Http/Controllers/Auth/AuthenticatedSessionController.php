@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Tenancy\TenantManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,14 +14,19 @@ class AuthenticatedSessionController extends Controller
 {
     /**
      * Display the login view.
+     *
+     * En el dominio central no hay usuarios que autenticar: se pide el
+     * subdominio del restaurante y se redirige a su login.
      */
-    public function create(): View
+    public function create(TenantManager $tenancy): View
     {
-        return view('auth.login');
+        return $tenancy->check()
+            ? view('auth.login')
+            : view('auth.find-restaurant');
     }
 
     /**
-     * Handle an incoming authentication request.
+     * Handle an incoming authentication request (solo en un subdominio).
      */
     public function store(LoginRequest $request): RedirectResponse
     {
@@ -28,7 +34,8 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        // RF-AUT-07: cada rol aterriza en su pantalla de inicio.
+        return redirect()->intended(route($request->user()->homeRoute()));
     }
 
     /**

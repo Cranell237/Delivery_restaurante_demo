@@ -40,12 +40,13 @@
 - [x] Base visual de Google Stitch: tema en `app.css` (`@theme`), íconos `material-symbols`, componentes (`x-icon`, `x-alert`, `x-badge`, `x-card`, `x-checkbox`, botones e inputs) y pantallas de auth rediseñadas
 
 ## 4. Multitenancy
-- [ ] Migraciones de `tenants` y campos de tenant en `users` (`unique(tenant_id, email)`)
-- [ ] `TenantManager`, `ResolveTenant` (comparando contra `CENTRAL_DOMAIN`) y trait `BelongsToTenant`
-- [ ] Registro de restaurante en el dominio central (HU-01)
-- [ ] Registro de clientes y login filtrado por tenant
-- [ ] Enum `UserRole`, Policies base y redirección por rol
-- [ ] Test de aislamiento de tenants (HU-10)
+- [x] Migraciones de `tenants` y campos de tenant en `users` (`unique(tenant_id, email)`)
+- [x] `TenantManager`, `ResolveTenant` (comparando contra `CENTRAL_DOMAIN`) y trait `BelongsToTenant` — `ResolveTenant` corre antes de `auth` y del route model binding; 404 si el subdominio no existe, 503 "restaurante no disponible" si está inactivo, RF-TEN-06 y RN-62
+- [x] Registro de restaurante en el dominio central (HU-01): landing de Stitch 01 + `/register`, acción `RegisterRestaurant` en transacción, slug único con sufijo `-1`, `-2`… y subdominios reservados
+- [x] Registro de clientes (con teléfono) y login filtrado por tenant; `/login` central pide el subdominio del restaurante
+- [x] Enum `UserRole`, `TenantPolicy`, `UserPolicy` (incluye RN-61), middleware `role:` y redirección por rol (RF-AUT-07)
+- [x] Test de aislamiento de tenants (HU-10) — el caso `/orders/{id}` se agrega en la Fase 8
+- [x] Tests sobre PostgreSQL `delivery_test` (RNF-QA-04), forzado en `phpunit.xml`; seeders `TenantSeeder` y `UserSeeder` idempotentes — 67 tests en verde
 
 ## 5. Modelo de dominio
 - [ ] Migraciones según [05-modelo-de-datos](docs/05-modelo-de-datos.md), en orden

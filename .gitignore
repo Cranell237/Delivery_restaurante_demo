@@ -23,3 +23,9 @@ docs/ANALISIS_PROYECTO_BASE.md
 src/CLAUDE.md
 src/AGENTS.md
 src/README.md
+docs/STITCH-PROMPTS.md
+
+# Diseños exportados de Google Stitch (material de referencia)
+stitch/
+stitch_*.zip
+*.zip

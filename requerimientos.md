@@ -37,6 +37,7 @@
 - [x] Tailwind v4 con `@tailwindcss/vite` (sin config v3)
 - [x] `vite.config.js` con puerto 5175, `origin`, `cors`, polling
 - [x] Livewire 4 instalado (Alpine cargado desde el ESM de Livewire, `inject_assets=false`, componentes tipo `class`)
+- [x] Base visual de Google Stitch: tema en `app.css` (`@theme`), íconos `material-symbols`, componentes (`x-icon`, `x-alert`, `x-badge`, `x-card`, `x-checkbox`, botones e inputs) y pantallas de auth rediseñadas
 
 ## 4. Multitenancy
 - [ ] Migraciones de `tenants` y campos de tenant en `users` (`unique(tenant_id, email)`)

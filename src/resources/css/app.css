@@ -1,17 +1,180 @@
 /* Tailwind CSS v4: la configuración vive aquí (ya no existe tailwind.config.js) */
 @import 'tailwindcss';
 
+/*
+| Íconos Material Symbols (Outlined), empaquetados por Vite desde node_modules.
+| Se importan en la capa "components" para que utilidades como text-[18px]
+| puedan cambiar su tamaño (lo que no está en una capa ganaría siempre).
+*/
+@import 'material-symbols/outlined.css' layer(components);
+
 /* Plugin de estilos para formularios (lo usan las vistas de Breeze) */
 @plugin '@tailwindcss/forms';
 
 /* Archivos donde Tailwind busca clases para generar el CSS */
 @source '../views/**/*.blade.php';
 @source '../js/**/*.js';
+@source '../../app/**/*.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-/* Tema: fuente Figtree (cargada desde fonts.bunny.net en los layouts) */
+/*
+|--------------------------------------------------------------------------
+| Tema "Delivery Demo" (traducido del tailwind.config de Google Stitch)
+|--------------------------------------------------------------------------
+| Cada variable --color-X genera las clases bg-X, text-X, border-X, ring-X...
+| Ej.: --color-primary → bg-primary, text-primary, hover:bg-primary-hover
+*/
 @theme {
+    /* Tipografía */
     --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Figtree', sans-serif;
+    --font-headline: 'Figtree', sans-serif;
+    --font-title: 'Figtree', sans-serif;
+    --font-body: 'Figtree', sans-serif;
+    --font-label: 'Figtree', sans-serif;
+
+    /* Colores de marca */
+    --color-primary: #c2410c;          /* botones principales (contraste AA con texto blanco) */
+    --color-on-primary: #ffffff;
+    --color-primary-hover: #9a3412;
+    --color-brand-orange: #ea580c;     /* acentos, enlaces activos, anillos de foco */
+    --color-primary-tint: #fff7ed;
+    --color-on-primary-tint: #9a3412;
+
+    /* Superficies y texto (escala stone) */
+    --color-background: #fafaf9;
+    --color-on-background: #1c1917;
+    --color-surface: #fafaf9;
+    --color-surface-container-lowest: #ffffff;
+    --color-surface-container-low: #f5f5f4;
+    --color-surface-container: #e7e5e4;
+    --color-on-surface: #1c1917;
+    --color-on-surface-variant: #57534e;
+    --color-outline: #d6d3d1;
+    --color-outline-variant: #e7e5e4;
+
+    /* Semánticos */
+    --color-success: #16a34a;
+    --color-on-success: #ffffff;       /* Stitch usaba gris oscuro: se corrige a blanco por legibilidad */
+    --color-success-tint: #f0fdf4;
+    --color-on-success-tint: #166534;
+    --color-warning: #d97706;
+    --color-on-warning: #ffffff;
+    --color-warning-tint: #fffbeb;
+    --color-on-warning-tint: #92400e;
+    --color-danger: #dc2626;
+    --color-on-danger: #ffffff;
+    --color-danger-tint: #fef2f2;
+    --color-on-danger-tint: #991b1b;
+    --color-info: #0284c7;
+    --color-on-info: #ffffff;
+    --color-info-tint: #f0f9ff;
+    --color-on-info-tint: #075985;
+
+    /* Bordes redondeados */
+    --radius-sm: 4px;
+    --radius: 8px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+
+    /* Espaciados con nombre (p-md, gap-lg...). Los numéricos (p-4) siguen funcionando. */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+    --spacing-2xl: 48px;
+    --spacing-3xl: 64px;
+
+    /* Escala tipográfica (text-headline-md aplica tamaño + interlineado + peso) */
+    --text-display-lg: 48px;
+    --text-display-lg--line-height: 56px;
+    --text-display-lg--letter-spacing: -0.75px;
+    --text-display-lg--font-weight: 700;
+    --text-display-lg-mobile: 32px;
+    --text-display-lg-mobile--line-height: 38px;
+    --text-display-lg-mobile--letter-spacing: -0.5px;
+    --text-display-lg-mobile--font-weight: 700;
+    --text-headline-lg: 32px;
+    --text-headline-lg--line-height: 40px;
+    --text-headline-lg--letter-spacing: -0.5px;
+    --text-headline-lg--font-weight: 700;
+    --text-headline-md: 24px;
+    --text-headline-md--line-height: 32px;
+    --text-headline-md--letter-spacing: -0.25px;
+    --text-headline-md--font-weight: 700;
+    --text-title-lg: 20px;
+    --text-title-lg--line-height: 28px;
+    --text-title-lg--letter-spacing: -0.1px;
+    --text-title-lg--font-weight: 600;
+    --text-title-md: 16px;
+    --text-title-md--line-height: 24px;
+    --text-title-md--font-weight: 600;
+    --text-body-lg: 16px;
+    --text-body-lg--line-height: 24px;
+    --text-body-lg--font-weight: 400;
+    --text-body-md: 14px;
+    --text-body-md--line-height: 20px;
+    --text-body-md--font-weight: 400;
+    --text-label-lg: 14px;
+    --text-label-lg--line-height: 20px;
+    --text-label-lg--font-weight: 500;
+    --text-label-sm: 12px;
+    --text-label-sm--line-height: 16px;
+    --text-label-sm--letter-spacing: 0.1px;
+    --text-label-sm--font-weight: 500;
+
+    /* Animaciones (duration-state-change, ease-surface-enter...) */
+    --default-transition-duration: 150ms;
+    --ease-state-change: ease-out;
+    --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
 }
+
+/* Utilidades de duración con nombre (Tailwind v4 no las genera desde @theme) */
+@utility duration-state-change {
+    transition-duration: 150ms;
+}
+@utility duration-surface-enter {
+    transition-duration: 250ms;
+}
+
+/* Íconos Material Symbols: tamaño consistente y alineados con el texto */
+@layer components {
+    .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+
+    .material-symbols-outlined.icon-filled {
+        font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+}
+
+/* Alpine: ocultar elementos con x-cloak hasta que Alpine arranque */
+[x-cloak] {
+    display: none !important;
+}
+
+/*
+| Corrección: con los espaciados con nombre (--spacing-md...), Tailwind v4 resolvería
+| max-w-md como 16px. Se fuerzan los anchos máximos a la escala de contenedores
+| (max-w-md = 28rem), igual que en Tailwind v3 que usó Stitch. Lleva !important
+| porque Tailwind también genera la versión basada en --spacing-*.
+*/
+@utility max-w-xs { max-width: var(--container-xs) !important; }
+@utility max-w-sm { max-width: var(--container-sm) !important; }
+@utility max-w-md { max-width: var(--container-md) !important; }
+@utility max-w-lg { max-width: var(--container-lg) !important; }
+@utility max-w-xl { max-width: var(--container-xl) !important; }
+@utility max-w-2xl { max-width: var(--container-2xl) !important; }
+@utility max-w-3xl { max-width: var(--container-3xl) !important; }

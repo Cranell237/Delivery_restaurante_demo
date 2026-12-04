@@ -56,6 +56,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Central Domain (multi-tenant)
+    |--------------------------------------------------------------------------
+    |
+    | Host sin subdominio donde vive la plataforma (landing y registro de
+    | restaurantes). Cualquier {slug}.<central_domain> es un tenant.
+    | El middleware ResolveTenant compara contra este valor (ENV-03).
+    |
+    */
+
+    'central_domain' => env('CENTRAL_DOMAIN', 'localhost'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

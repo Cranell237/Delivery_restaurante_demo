@@ -1,0 +1,58 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Configuración del negocio (ENV-07 / RNF-MAN-06)
+|--------------------------------------------------------------------------
+|
+| Valores por defecto de las reglas de negocio. Se leen con
+| config('delivery.<clave>'). Los que dependen del entorno pueden
+| sobrescribirse desde .env.
+|
+*/
+
+return [
+
+    // Moneda por defecto para un restaurante nuevo (SUP-03).
+    'default_currency' => env('DELIVERY_DEFAULT_CURRENCY', 'USD'),
+
+    'orders' => [
+        // RN-42 / RF-AUTO-01: minutos que un pedido puede seguir "pendiente"
+        // antes de que el scheduler lo rechace automáticamente.
+        'auto_reject_minutes' => (int) env('DELIVERY_AUTO_REJECT_MINUTES', 10),
+
+        // RN-03: cantidad permitida por línea del pedido.
+        'min_quantity' => 1,
+        'max_quantity' => 50,
+
+        // RN-50: dígitos de la secuencia del código de pedido (PIZ-000123).
+        'code_padding' => 6,
+
+        // RN-41: rango de minutos de preparación que el operador puede fijar al aceptar.
+        'prep_minutes_min' => 5,
+        'prep_minutes_max' => 120,
+        'default_prep_minutes' => 20,
+    ],
+
+    // RNF-REN-03: intervalo de refresco (wire:poll) en segundos.
+    'polling' => [
+        'board_seconds' => (int) env('DELIVERY_BOARD_POLL_SECONDS', 5),
+        'tracking_seconds' => (int) env('DELIVERY_TRACKING_POLL_SECONDS', 10),
+    ],
+
+    // RN-31: tarjetas de prueba del pago simulado (SUP-04).
+    'fake_card' => [
+        'approved' => '4242424242424242',
+        'declined' => '4000000000000002',
+    ],
+
+    // RNF-SEG-06: subida de imágenes (logo, productos).
+    'uploads' => [
+        'max_kb' => 2048,
+        'mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+    ],
+
+    // RNF-REN-05: elementos por página en listados.
+    'per_page' => 15,
+
+];

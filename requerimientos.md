@@ -29,8 +29,8 @@
 ## 2. Scaffolding Laravel 13
 - [x] Proyecto creado en `./src` (Laravel 13.45)
 - [x] `.env` y `.env.example` configurados para pgsql/Docker, `APP_LOCALE=es`, `CENTRAL_DOMAIN`, Mailpit
-- [ ] `config/delivery.php` con valores del negocio
-- [ ] `laravel-lang/common` (español)
+- [x] `config/delivery.php` con valores del negocio + `config('app.central_domain')`
+- [x] `laravel-lang/common` (español): `lang/es.json` + `lang/es/*.php`, login y validación verificados en español
 
 ## 3. Auth + frontend
 - [x] Breeze (Blade) instalado — 25 tests pasan

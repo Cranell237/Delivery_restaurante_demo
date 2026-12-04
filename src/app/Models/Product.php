@@ -48,6 +48,14 @@ class Product extends Model
     }
 
     /**
+     * URL pública de la imagen (disco "public"), o null si no tiene.
+     */
+    public function imageUrl(): ?string
+    {
+        return $this->image_path ? asset('storage/'.$this->image_path) : null;
+    }
+
+    /**
      * @return HasMany<OrderItem, $this>
      */
     public function orderItems(): HasMany

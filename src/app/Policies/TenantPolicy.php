@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\Tenant;
 use App\Models\User;
 
@@ -18,5 +19,14 @@ class TenantPolicy
     public function update(User $user, Tenant $tenant): bool
     {
         return $user->tenant_id === $tenant->id && $user->isAdmin();
+    }
+
+    /**
+     * RF-CFG-03: abrir / pausar la recepción de pedidos (admin y staff).
+     */
+    public function pause(User $user, Tenant $tenant): bool
+    {
+        return $user->tenant_id === $tenant->id
+            && $user->hasRole(UserRole::Admin, UserRole::Staff);
     }
 }

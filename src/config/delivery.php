@@ -16,6 +16,15 @@ return [
     // Moneda por defecto para un restaurante nuevo (SUP-03).
     'default_currency' => env('DELIVERY_DEFAULT_CURRENCY', 'USD'),
 
+    // RF-CFG-01 / RNF-USA-03: monedas que puede elegir un restaurante (código => [nombre, símbolo]).
+    'currencies' => [
+        'USD' => ['Dólar estadounidense (USD)', '$'],
+        'EUR' => ['Euro (EUR)', '€'],
+        'PEN' => ['Sol peruano (PEN)', 'S/'],
+        'COP' => ['Peso colombiano (COP)', '$'],
+        'MXN' => ['Peso mexicano (MXN)', '$'],
+    ],
+
     // RF-TEN-02: subdominios que no se pueden asignar a un restaurante.
     'reserved_slugs' => ['www', 'admin', 'api', 'app', 'mail', 'mailpit', 'static', 'assets'],
 

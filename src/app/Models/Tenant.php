@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use Carbon\CarbonInterface;
 use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -92,6 +93,92 @@ class Tenant extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    /**
+     * Monto con el formato de la moneda del restaurante: "$ 12.50" (RNF-USA-03).
+     */
+    public function money(int|float|string|null $amount): string
+    {
+        $symbol = config("delivery.currencies.{$this->currency}.1", $this->currency);
+
+        return $symbol.' '.number_format((float) $amount, 2, '.', ',');
+    }
+
+    public function logoUrl(): ?string
+    {
+        return $this->logo_path ? asset('storage/'.$this->logo_path) : null;
+    }
+
+    /**
+     * ¿Está dentro de su horario en ese momento? (RN-01, zona horaria APP_TIMEZONE).
+     */
+    public function isOpenAt(?CarbonInterface $at = null): bool
+    {
+        $at ??= now();
+        $time = $at->format('H:i:s');
+
+        return $this->businessHours()->withoutGlobalScopes()
+            ->where('tenant_id', $this->id)
+            ->where('day_of_week', $at->dayOfWeek)
+            ->where('opens_at', '<=', $time)
+            ->where('closes_at', '>', $time)
+            ->exists();
+    }
+
+    /**
+     * Próxima apertura dentro de los siguientes 7 días, para "Cerrado · abre a las 12:00".
+     */
+    public function nextOpeningAt(?CarbonInterface $from = null): ?CarbonInterface
+    {
+        $from ??= now();
+        $hours = $this->businessHours()->withoutGlobalScopes()->where('tenant_id', $this->id)->get();
+
+        for ($offset = 0; $offset <= 7; $offset++) {
+            $day = $from->copy()->addDays($offset);
+
+            $opening = $hours->where('day_of_week', $day->dayOfWeek)
+                ->map(fn (BusinessHour $h) => $day->copy()->setTimeFromTimeString($h->opens_at))
+                ->filter(fn (CarbonInterface $o) => $o->greaterThan($from))
+                ->sort()
+                ->first();
+
+            if ($opening) {
+                return $opening;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * RN-01: activo, sin pausa y dentro del horario.
+     */
+    public function canReceiveOrders(?CarbonInterface $at = null): bool
+    {
+        return $this->is_active && ! $this->is_paused && $this->isOpenAt($at);
+    }
+
+    /**
+     * Texto del estado para el menú público (RF-CAT-01, RF-CAT-05).
+     */
+    public function availabilityLabel(?CarbonInterface $at = null): string
+    {
+        if ($this->is_paused) {
+            return __('Pausado');
+        }
+
+        if ($this->isOpenAt($at)) {
+            return __('Abierto');
+        }
+
+        $next = $this->nextOpeningAt($at);
+
+        return $next
+            ? __('Cerrado · abre :when', ['when' => $next->isSameDay($at ?? now())
+                ? __('a las :time', ['time' => $next->format('H:i')])
+                : $next->translatedFormat('l').' '.__('a las :time', ['time' => $next->format('H:i')])])
+            : __('Cerrado');
     }
 
     /**

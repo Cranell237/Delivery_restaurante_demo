@@ -57,12 +57,13 @@
 - [x] `migrate:fresh --seed` funciona; un segundo `db:seed` no duplica datos (verificado a mano y con `DemoSeederTest`) — 106 tests en verde
 
 ## 6. Configuración y menú (panel admin)
-- [ ] Datos del restaurante + logo (RF-CFG-01)
-- [ ] Horarios (RF-CFG-02) y pausa (RF-CFG-03)
-- [ ] Zonas de reparto (RF-CFG-04)
-- [ ] CRUD de categorías y productos con Form Requests (RF-MEN-01, 02, 06)
-- [ ] Modificadores (RF-MEN-05)
-- [ ] Gestión de usuarios del personal (RF-AUT-05)
+- [x] Datos del restaurante + logo (RF-CFG-01)
+- [x] Horarios (RF-CFG-02) y pausa (RF-CFG-03)
+- [x] Zonas de reparto (RF-CFG-04)
+- [x] CRUD de categorías y productos con Form Requests (RF-MEN-01, 02, 06)
+- [x] Modificadores (RF-MEN-05)
+- [x] Gestión de usuarios del personal (RF-AUT-05)
+- [x] Tests de la Fase 6: configuración, horarios, pausa, zonas, menú, modificadores y personal (31 tests, `tests/Feature/Admin`)
 
 ## 7. Catálogo, carrito y checkout
 - [ ] Menú público con estado abierto/cerrado (RF-CAT-01, 05)

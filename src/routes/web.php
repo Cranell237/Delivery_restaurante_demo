@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\FindRestaurantController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
@@ -36,6 +37,43 @@ Route::middleware(['tenant', 'auth'])->group(function () {
     Route::view('/deliveries', 'courier.deliveries.index')
         ->middleware('role:courier')
         ->name('deliveries.index');
+
+    /*
+    | Panel del restaurante (Fase 6). Las Policies deciden el detalle;
+    | el middleware de rol corta antes a clientes y repartidores.
+    */
+    Route::prefix('admin')->name('admin.')->group(function () {
+        // RF-CFG-03: admin y staff pueden pausar.
+        Route::patch('settings/pause', [Admin\SettingsController::class, 'togglePause'])
+            ->middleware('role:admin,staff')->name('settings.pause');
+
+        // RF-MEN-03: staff también marca productos como agotados.
+        Route::patch('products/{product}/availability', [Admin\ProductController::class, 'toggleAvailability'])
+            ->middleware('role:admin,staff')->name('products.availability');
+
+        Route::middleware('role:admin')->group(function () {
+            Route::get('settings', [Admin\SettingsController::class, 'edit'])->name('settings.edit');
+            Route::put('settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
+            Route::put('settings/hours', [Admin\SettingsController::class, 'updateHours'])->name('settings.hours');
+
+            Route::resource('zones', Admin\DeliveryZoneController::class)->only(['store', 'update', 'destroy']);
+
+            Route::get('menu', [Admin\MenuController::class, 'index'])->name('menu.index');
+            Route::resource('categories', Admin\CategoryController::class)->only(['store', 'update', 'destroy']);
+            Route::resource('products', Admin\ProductController::class)->except(['index', 'show']);
+
+            Route::scopeBindings()->group(function () {
+                Route::post('products/{product}/groups', [Admin\ModifierGroupController::class, 'store'])->name('groups.store');
+                Route::put('products/{product}/groups/{modifierGroup}', [Admin\ModifierGroupController::class, 'update'])->name('groups.update');
+                Route::delete('products/{product}/groups/{modifierGroup}', [Admin\ModifierGroupController::class, 'destroy'])->name('groups.destroy');
+                Route::post('products/{product}/groups/{modifierGroup}/options', [Admin\ModifierGroupController::class, 'storeOption'])->name('options.store');
+                Route::delete('products/{product}/groups/{modifierGroup}/options/{option}', [Admin\ModifierGroupController::class, 'destroyOption'])->name('options.destroy');
+            });
+
+            Route::resource('users', Admin\UserController::class)->except(['show', 'destroy']);
+            Route::patch('users/{user}/status', [Admin\UserController::class, 'toggleStatus'])->name('users.status');
+        });
+    });
 });
 
 require __DIR__.'/auth.php';

@@ -1,0 +1,17 @@
+/* Tailwind CSS v4: la configuración vive aquí (ya no existe tailwind.config.js) */
+@import 'tailwindcss';
+
+/* Plugin de estilos para formularios (lo usan las vistas de Breeze) */
+@plugin '@tailwindcss/forms';
+
+/* Archivos donde Tailwind busca clases para generar el CSS */
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* Tema: fuente Figtree (cargada desde fonts.bunny.net en los layouts) */
+@theme {
+    --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}

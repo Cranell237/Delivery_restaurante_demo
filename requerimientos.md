@@ -1,0 +1,100 @@
+# Checklist de requerimientos — Delivery_restaurante_demo
+
+> Esta lista es la fuente de verdad del avance. Marca `[x]` cada ítem al completarlo.
+> Sigue las fases **en orden**. Todos los comandos se ejecutan dentro de Docker.
+> El detalle de cada requerimiento está en [`docs/`](docs/):
+> - [visión](docs/00-vision-y-alcance.md)
+> - [infraestructura](docs/01-infraestructura.md)
+> - [funcionales](docs/02-requerimientos-funcionales.md)
+> - [reglas](docs/03-reglas-de-negocio.md)
+> - [no funcionales](docs/04-requerimientos-no-funcionales.md)
+> - [datos](docs/05-modelo-de-datos.md)
+> - [historias](docs/06-historias-de-usuario.md)
+
+## 0. Decisiones previas (validar con el ingeniero)
+- [ ] SUP-01 Multi-tenant por subdominio (sí/no)
+- [ ] SUP-02 Email de cliente único por tenant
+- [ ] SUP-04 Pago con tarjeta simulado
+- [ ] SUP-05 Tiempo real con `wire:poll`
+
+## 1. Infraestructura Docker
+- [ ] `git init` + `.gitignore` (DOC-04)
+- [x] `docker-compose.yml` con `app`, `vite`, `db`, `queue`, `scheduler`, `mailpit` (puertos 8002 / 5175 / 5435 / 8026)
+- [x] `docker/app/Dockerfile` PHP 8.4 + `pdo_pgsql`, `intl`, `zip`, `bcmath`, `opcache`, `pcntl` (sin Node)
+- [x] Healthcheck en `db` y `depends_on: service_healthy`
+- [x] Volúmenes `pgdata`, `vendor`, `node_modules`
+- [x] `.dockerignore`
+- [x] Imagen construida (`docker compose build`)
+
+## 2. Scaffolding Laravel 13
+- [x] Proyecto creado en `./src` (Laravel 13.45)
+- [x] `.env` y `.env.example` configurados para pgsql/Docker, `APP_LOCALE=es`, `CENTRAL_DOMAIN`, Mailpit
+- [ ] `config/delivery.php` con valores del negocio
+- [ ] `laravel-lang/common` (español)
+
+## 3. Auth + frontend
+- [x] Breeze (Blade) instalado — 25 tests pasan
+- [x] Tailwind v4 con `@tailwindcss/vite` (sin config v3)
+- [x] `vite.config.js` con puerto 5175, `origin`, `cors`, polling
+- [ ] Livewire 4 instalado (Alpine cargado desde el ESM de Livewire)
+
+## 4. Multitenancy
+- [ ] Migraciones de `tenants` y campos de tenant en `users` (`unique(tenant_id, email)`)
+- [ ] `TenantManager`, `ResolveTenant` (comparando contra `CENTRAL_DOMAIN`) y trait `BelongsToTenant`
+- [ ] Registro de restaurante en el dominio central (HU-01)
+- [ ] Registro de clientes y login filtrado por tenant
+- [ ] Enum `UserRole`, Policies base y redirección por rol
+- [ ] Test de aislamiento de tenants (HU-10)
+
+## 5. Modelo de dominio
+- [ ] Migraciones según [05-modelo-de-datos](docs/05-modelo-de-datos.md), en orden
+- [ ] Enums `OrderType`, `OrderStatus`, `PaymentMethod`, `PaymentStatus`
+- [ ] Modelos con `#[Fillable]`, casts y relaciones
+- [ ] Factories para todos los modelos
+- [ ] Seeders idempotentes (tenants, usuarios, zonas, menú, direcciones, pedidos)
+- [ ] `migrate:fresh --seed` funciona; un segundo `db:seed` no duplica datos
+
+## 6. Configuración y menú (panel admin)
+- [ ] Datos del restaurante + logo (RF-CFG-01)
+- [ ] Horarios (RF-CFG-02) y pausa (RF-CFG-03)
+- [ ] Zonas de reparto (RF-CFG-04)
+- [ ] CRUD de categorías y productos con Form Requests (RF-MEN-01, 02, 06)
+- [ ] Modificadores (RF-MEN-05)
+- [ ] Gestión de usuarios del personal (RF-AUT-05)
+
+## 7. Catálogo, carrito y checkout
+- [ ] Menú público con estado abierto/cerrado (RF-CAT-01, 05)
+- [ ] Carrito Livewire en sesión (RF-CAT-02…04)
+- [ ] Direcciones del cliente (RF-CLI-04)
+- [ ] Acciones `CalculateOrderTotals` + `PlaceOrder` (transacción, RN-01…RN-09, RN-20…RN-28, RN-50…RN-52)
+- [ ] Pago en efectivo y tarjeta simulada (RN-30…RN-33)
+- [ ] Pantalla de confirmación (RF-CHK-08)
+- [ ] Tests de checkout (HU-04)
+
+## 8. Gestión de pedidos y reparto
+- [ ] `OrderStatus::canTransitionTo()` + acción `TransitionOrder` con `lockForUpdate` e historial (RN-10…RN-16)
+- [ ] Tablero Livewire con `wire:poll` (RF-PED-01…07)
+- [ ] Historial y filtros de pedidos (RF-PED-09)
+- [ ] Asignación de repartidor y vista "Mis entregas" (RF-REP-01…06)
+- [ ] Tests de la máquina de estados y de las Policies (HU-05, HU-06)
+
+## 9. Área del cliente
+- [ ] Seguimiento con línea de tiempo (RF-CLI-01)
+- [ ] Mis pedidos y cancelación en `pendiente` (RF-CLI-02, 03)
+
+## 10. Eventos, colas y scheduler
+- [ ] Eventos `OrderPlaced` y `OrderStatusChanged` con sus listeners
+- [ ] Correos en cola, visibles en Mailpit (RF-NOT-01)
+- [ ] Notificaciones en la app para el personal (RF-NOT-02)
+- [ ] Rechazo automático en el scheduler + test (RF-AUTO-01, HU-08)
+
+## 11. Dashboard
+- [ ] Métricas del día (RF-DSH-01)
+- [ ] Top de productos y ventas por día (RF-DSH-02, 03)
+
+## 12. Verificación final y documentación
+- [ ] `php artisan test` en verde
+- [ ] `pint` sin cambios pendientes
+- [ ] Flujo completo probado en el navegador: registro del restaurante → menú → pedido del cliente → tablero → reparto → entregado
+- [ ] Persistencia tras `docker compose down && up -d`
+- [ ] README completo (DOC-01, DOC-02), con credenciales demo

@@ -1,0 +1,6 @@
+.git
+docs
+src/vendor
+src/node_modules
+src/.env
+src/storage/logs

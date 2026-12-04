@@ -1,0 +1,25 @@
+# Laravel (src/ tiene además su propio .gitignore)
+src/vendor/
+src/node_modules/
+src/.env
+src/public/build/
+src/public/hot
+src/storage/*.key
+src/storage/logs/*.log
+
+# Herramientas / SO
+.playwright-mcp/
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Archivos de uso de la IA (no relacionados con el negocio)
+CLAUDE.md
+AGENTS.md
+.claude/
+docs/COMANDOS.md
+docs/ANALISIS_PROYECTO_BASE.md
+src/CLAUDE.md
+src/AGENTS.md
+src/README.md

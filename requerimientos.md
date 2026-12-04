@@ -49,12 +49,12 @@
 - [x] Tests sobre PostgreSQL `delivery_test` (RNF-QA-04), forzado en `phpunit.xml`; seeders `TenantSeeder` y `UserSeeder` idempotentes — 67 tests en verde
 
 ## 5. Modelo de dominio
-- [ ] Migraciones según [05-modelo-de-datos](docs/05-modelo-de-datos.md), en orden
-- [ ] Enums `OrderType`, `OrderStatus`, `PaymentMethod`, `PaymentStatus`
-- [ ] Modelos con `#[Fillable]`, casts y relaciones
-- [ ] Factories para todos los modelos
-- [ ] Seeders idempotentes (tenants, usuarios, zonas, menú, direcciones, pedidos)
-- [ ] `migrate:fresh --seed` funciona; un segundo `db:seed` no duplica datos
+- [x] Migraciones según [05-modelo-de-datos](docs/05-modelo-de-datos.md), en orden (13 tablas, `100002`…`100014`), con CHECK de PostgreSQL para RN-72, RN-73, montos ≥ 0, cantidad > 0 y horario válido
+- [x] Enums `OrderType`, `OrderStatus` (grafo de transiciones, `isFinal`, `color`, `timestampColumn`), `PaymentMethod`, `PaymentStatus`
+- [x] Modelos con `#[Fillable]`, casts y relaciones; todos con `BelongsToTenant`; `Product` con SoftDeletes; `Order.status` fuera de Fillable (RN-16)
+- [x] Factories para todos los modelos (trait `InheritsTenant`: el hijo siempre queda en el tenant del padre)
+- [ ] Seeders idempotentes (tenants + horarios, usuarios, zonas, menú con modificadores, direcciones) — ✅ todo salvo **pedidos**: `OrderSeeder` se hace en la Fase 7/8, porque debe usar `PlaceOrder`/`TransitionOrder`
+- [x] `migrate:fresh --seed` funciona; un segundo `db:seed` no duplica datos (verificado a mano y con `DemoSeederTest`) — 106 tests en verde
 
 ## 6. Configuración y menú (panel admin)
 - [ ] Datos del restaurante + logo (RF-CFG-01)

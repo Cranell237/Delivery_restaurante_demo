@@ -6,8 +6,7 @@ use App\Models\Tenant;
 use Illuminate\Database\Seeder;
 
 /**
- * Restaurantes demo. Idempotente: busca por slug.
- * (Los horarios de 00:00 a 23:59 se agregan en la Fase 5, con su tabla.)
+ * Restaurantes demo con su horario. Idempotente: busca por slug y por día.
  */
 class TenantSeeder extends Seeder
 {
@@ -29,10 +28,18 @@ class TenantSeeder extends Seeder
     public function run(): void
     {
         foreach (self::TENANTS as $slug => $data) {
-            Tenant::updateOrCreate(['slug' => $slug], $data + [
+            $tenant = Tenant::updateOrCreate(['slug' => $slug], $data + [
                 'currency' => config('delivery.default_currency'),
                 'is_active' => true,
             ]);
+
+            // Abierto todos los días de 00:00 a 23:59, para poder probar a cualquier hora.
+            foreach (range(0, 6) as $day) {
+                $tenant->businessHours()->updateOrCreate(
+                    ['day_of_week' => $day],
+                    ['opens_at' => '00:00', 'closes_at' => '23:59'],
+                );
+            }
         }
     }
 }

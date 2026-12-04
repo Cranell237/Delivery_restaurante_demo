@@ -55,6 +55,54 @@ class Tenant extends Model
     }
 
     /**
+     * @return HasMany<BusinessHour, $this>
+     */
+    public function businessHours(): HasMany
+    {
+        return $this->hasMany(BusinessHour::class)->orderBy('day_of_week')->orderBy('opens_at');
+    }
+
+    /**
+     * @return HasMany<DeliveryZone, $this>
+     */
+    public function deliveryZones(): HasMany
+    {
+        return $this->hasMany(DeliveryZone::class);
+    }
+
+    /**
+     * @return HasMany<Category, $this>
+     */
+    public function categories(): HasMany
+    {
+        return $this->hasMany(Category::class);
+    }
+
+    /**
+     * @return HasMany<Product, $this>
+     */
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
+
+    /**
+     * @return HasMany<Order, $this>
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    /**
+     * Prefijo del código de pedido: 3 primeras letras del slug en mayúsculas (RN-50).
+     */
+    public function orderPrefix(): string
+    {
+        return strtoupper(substr(str_replace('-', '', $this->slug), 0, 3));
+    }
+
+    /**
      * Host del subdominio: pizzeria.localhost
      */
     public function host(): string

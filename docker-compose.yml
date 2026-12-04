@@ -54,6 +54,7 @@ services:
     volumes:
       - ./src:/var/www/html
       - node_modules:/var/www/html/node_modules
+      - vendor:/var/www/html/vendor:ro   # Vite importa el JS de Livewire desde vendor (solo lectura)
     ports:
       - "5175:5175"
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0"

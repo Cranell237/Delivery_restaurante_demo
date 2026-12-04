@@ -36,7 +36,7 @@
 - [x] Breeze (Blade) instalado — 25 tests pasan
 - [x] Tailwind v4 con `@tailwindcss/vite` (sin config v3)
 - [x] `vite.config.js` con puerto 5175, `origin`, `cors`, polling
-- [ ] Livewire 4 instalado (Alpine cargado desde el ESM de Livewire)
+- [x] Livewire 4 instalado (Alpine cargado desde el ESM de Livewire, `inject_assets=false`, componentes tipo `class`)
 
 ## 4. Multitenancy
 - [ ] Migraciones de `tenants` y campos de tenant en `users` (`unique(tenant_id, email)`)

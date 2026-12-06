@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Order;
 use App\Tenancy\TenantManager;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -54,8 +55,22 @@ class StorefrontController extends Controller
     {
         Gate::authorize('view', $order);
 
-        return view('storefront.order', [
-            'order' => $order->load(['items.options', 'payment', 'deliveryZone']),
-        ]);
+        return view('storefront.order', ['order' => $order]);
+    }
+
+    /**
+     * RF-CLI-02: "Mis pedidos" — Stitch 08. Los activos primero.
+     */
+    public function orders(Request $request): View
+    {
+        $orders = Order::query()
+            ->where('customer_id', $request->user()->id)
+            ->with('items')
+            ->orderByRaw("case when status in ('delivered', 'rejected', 'cancelled', 'failed') then 1 else 0 end")
+            ->latest()
+            ->latest('id')
+            ->paginate(10);
+
+        return view('storefront.orders', ['orders' => $orders]);
     }
 }

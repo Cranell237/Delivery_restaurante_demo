@@ -40,6 +40,7 @@
             <nav class="flex items-center gap-md font-label text-label-sm" x-data="{ open: false }">
                 @auth
                     @if ($user->role === \App\Enums\UserRole::Customer)
+                        <a href="{{ route('orders.mine') }}" class="hidden sm:inline text-on-surface-variant hover:text-primary">{{ __('Mis pedidos') }}</a>
                         <a href="{{ route('addresses.index') }}" class="hidden sm:inline text-on-surface-variant hover:text-primary">{{ __('Mis direcciones') }}</a>
                     @else
                         <a href="{{ route('dashboard') }}" class="hidden sm:inline text-on-surface-variant hover:text-primary">{{ __('Ir al panel') }}</a>
@@ -53,6 +54,7 @@
                         </button>
                         <div x-show="open" x-cloak x-transition class="absolute right-0 mt-xs w-48 z-30 bg-surface-container-lowest border border-outline-variant rounded-md shadow-lg py-xs flex flex-col">
                             @if ($user->role === \App\Enums\UserRole::Customer)
+                                <a href="{{ route('orders.mine') }}" class="px-md py-sm hover:bg-surface-container-low">{{ __('Mis pedidos') }}</a>
                                 <a href="{{ route('addresses.index') }}" class="px-md py-sm hover:bg-surface-container-low">{{ __('Mis direcciones') }}</a>
                             @else
                                 <a href="{{ route('dashboard') }}" class="px-md py-sm hover:bg-surface-container-low">{{ __('Ir al panel') }}</a>

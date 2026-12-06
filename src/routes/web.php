@@ -42,9 +42,10 @@ Route::middleware(['tenant', 'auth'])->group(function () {
         ->middleware('role:courier')
         ->name('deliveries.index');
 
-    // Cliente (Fase 7): checkout, confirmación y direcciones.
+    // Cliente (Fases 7 y 9): checkout, mis pedidos, seguimiento y direcciones.
     Route::middleware('role:customer')->group(function () {
         Route::get('/checkout', [StorefrontController::class, 'checkout'])->name('checkout');
+        Route::get('/orders', [StorefrontController::class, 'orders'])->name('orders.mine');
         Route::resource('addresses', AddressController::class)->only(['index', 'store', 'update', 'destroy']);
     });
     Route::get('/orders/{order}', [StorefrontController::class, 'order'])->name('orders.show');

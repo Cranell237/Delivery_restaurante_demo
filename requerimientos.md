@@ -82,8 +82,8 @@
 - [x] Tests de la máquina de estados y de las Policies (HU-05, HU-06): `tests/Feature/Orders` (27 tests) — 199 tests en verde
 
 ## 9. Área del cliente
-- [ ] Seguimiento con línea de tiempo (RF-CLI-01)
-- [ ] Mis pedidos y cancelación en `pendiente` (RF-CLI-02, 03)
+- [x] Seguimiento con línea de tiempo (RF-CLI-01) — Stitch 07, componente Livewire `OrderTracking` con `wire:poll` cada 10 s mientras el pedido no termina; muestra la hora estimada y el motivo si se rechazó/canceló/falló
+- [x] Mis pedidos y cancelación en `pendiente` (RF-CLI-02, 03) — Stitch 08 (activos primero, paginado); cancelar con confirmación vía `TransitionOrder` (RN-12; tarjeta → reembolso RN-33). HU-07: 7 tests en `tests/Feature/Customer` — 206 tests en verde
 
 ## 10. Eventos, colas y scheduler
 - [ ] Eventos `OrderPlaced` y `OrderStatusChanged` con sus listeners

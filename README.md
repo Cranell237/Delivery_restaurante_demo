@@ -1,9 +1,20 @@
 # Delivery_restaurante_demo
 
-Plataforma SaaS de **pedidos en línea para restaurantes** (entrega a domicilio y retiro en local). Cada restaurante tiene su propia tienda en un subdominio. Proyecto académico construido con **Laravel 13 + PostgreSQL 16 + Breeze + Tailwind CSS v4**, todo dockerizado.
+Plataforma SaaS de **pedidos en línea para restaurantes** (entrega a domicilio y retiro en local). Cada restaurante tiene su propia tienda en un subdominio, con su menú, su personal y sus pedidos aislados del resto. Proyecto académico construido con **Laravel 13 + PostgreSQL 16 + Livewire 4 + Tailwind CSS v4**, todo dockerizado.
 
 - Requerimientos: [`docs/`](docs/) (visión, infraestructura, funcionales, reglas de negocio, no funcionales, modelo de datos, historias de usuario)
-- Avance: [`requerimientos.md`](requerimientos.md)
+- Avance por fase: [`requerimientos.md`](requerimientos.md)
+
+## Funcionalidades
+
+| Rol | Qué puede hacer |
+|---|---|
+| **Visitante** (dominio central) | Registrar un restaurante nuevo, que queda en `{nombre}.localhost:8002` |
+| **Cliente** | Ver el menú (abierto/cerrado según horario), armar el carrito con extras y notas, pagar en efectivo (con vuelto) o con tarjeta simulada, seguir el pedido en vivo, ver "Mis pedidos", cancelar mientras está pendiente, guardar direcciones |
+| **Operador** (staff) | Tablero de pedidos en tiempo real (aceptar con minutos de preparación, rechazar con motivo, avanzar estados, asignar repartidor), historial con filtros, campana de pedidos nuevos, pausar la tienda |
+| **Repartidor** | "Mis entregas" en el celular: dirección, llamar, abrir en mapa, cuánto cobrar, salir a entregar, entregado / no se pudo entregar |
+| **Administrador** | Todo lo del operador + dashboard (ventas, ticket promedio, top de productos, ventas por día), menú con categorías, productos, fotos y modificadores, horarios, zonas de reparto, pagos aceptados y usuarios del personal |
+| **Sistema** | Correos al cliente en cada etapa (por cola), aviso al personal de cada pedido nuevo, rechazo automático de pedidos que nadie acepta en 10 minutos (scheduler) |
 
 ## Stack
 
@@ -12,20 +23,33 @@ Plataforma SaaS de **pedidos en línea para restaurantes** (entrega a domicilio 
 | Laravel / PHP | 13 / 8.4 (`php:8.4-cli-alpine`) |
 | Base de datos | PostgreSQL 16 |
 | Autenticación | Laravel Breeze (Blade + Alpine.js) |
-| CSS | Tailwind CSS v4 (`@tailwindcss/vite`) |
+| Reactividad | Livewire 4 (`wire:poll` para el tiempo real) |
+| CSS / íconos | Tailwind CSS v4 (`@tailwindcss/vite`) / Material Symbols |
 | Frontend build | Vite 8 + Node 22 |
-| Colas / tareas | `queue:work` + `schedule:work` |
+| Colas / tareas | `queue:work` (base de datos) + `schedule:work` |
 | Correo (dev) | Mailpit |
 
 ## Requisitos previos
 
 - **Docker Desktop** en ejecución. No hace falta tener PHP, Composer ni Node instalados.
-- Puertos libres: `8002` (app), `5175` (Vite), `5435` (PostgreSQL), `8026` y `1026` (Mailpit).
+- Los puertos de la tabla siguiente libres en tu equipo.
+
+## Puertos y URLs
+
+Único lugar donde se documentan; coinciden con `docker-compose.yml`.
+
+| Servicio | Puerto del host | URL / acceso |
+|---|---|---|
+| `app` (Laravel) | **8002** | http://localhost:8002 (dominio central) y http://{slug}.localhost:8002 (restaurantes) |
+| `vite` | **5175** | http://localhost:5175 (servidor de desarrollo, lo usa la app) |
+| `db` (PostgreSQL) | **5435** | `localhost:5435` · BD `delivery_demo` · usuario `delivery` · clave `secret` (tests: `delivery_test`) |
+| `mailpit` | **8026** (web) / **1026** (SMTP) | http://localhost:8026 — bandeja donde llegan todos los correos |
+| `queue`, `scheduler` | — | Sin puerto: procesan la cola y las tareas programadas |
 
 ## Instalación
 
 ```bash
-git clone <url-del-repositorio>
+git clone https://github.com/Cranell237/Delivery_restaurante_demo.git
 cd Delivery_restaurante_demo
 
 # 1. Construir la imagen PHP
@@ -43,24 +67,18 @@ docker compose up -d
 
 # 5. Crear las tablas y los datos demo
 docker compose exec -T app php artisan migrate --seed
+
+# 6. Enlazar el almacenamiento público (logos y fotos de productos)
+docker compose exec -T app php artisan storage:link
 ```
 
-El servicio `vite` ejecuta `npm install` y `npm run dev` automáticamente.
+El servicio `vite` ejecuta `npm install` y `npm run dev` automáticamente. Los datos se guardan en un volumen de Docker: sobreviven a `docker compose down` y `up -d`.
 
 ### (Opcional) Autocompletado en el IDE
 `vendor/` vive en un volumen de Docker. Para que el editor reconozca las clases de Laravel:
 ```bash
 docker compose cp app:/var/www/html/vendor/. src/vendor
 ```
-
-## URLs
-
-| URL | Uso |
-|---|---|
-| http://localhost:8002 | Aplicación (dominio central) |
-| http://localhost:5175 | Servidor de desarrollo de Vite |
-| http://localhost:8026 | Bandeja de correos (Mailpit) |
-| `localhost:5435` | PostgreSQL (`delivery_demo` / `delivery` / `secret`) |
 
 ## Restaurantes y usuarios demo
 
@@ -72,21 +90,39 @@ Cada restaurante vive en su subdominio: `http://{slug}.localhost:8002` (los nave
 | Sushi Nikko | http://sushi.localhost:8002 | `admin@sushi.test`, `staff@sushi.test`, `courier@sushi.test`, `cliente@sushi.test` |
 
 - El email es único **por restaurante**: un usuario de `sushi` no puede entrar en `pizzeria`.
-- Después del login: admin/staff → tablero de pedidos; courier → mis entregas; cliente → menú.
-- En el dominio central (http://localhost:8002) se registra un restaurante nuevo; queda en `{nombre-en-slug}.localhost:8002`.
+- Después del login: admin/operador → tablero de pedidos; repartidor → mis entregas; cliente → menú.
+- Cada restaurante trae menú con modificadores, zonas de reparto, una dirección para el cliente y 8 pedidos en distintos estados.
+- **Tarjeta simulada:** `4242 4242 4242 4242` se aprueba y `4000 0000 0000 0002` se rechaza (cualquier número que pase Luhn se aprueba).
+
+## Recorrido sugerido
+
+1. Entra como `cliente@pizzeria.test`, arma un pedido y confírmalo: verás el seguimiento en vivo y el correo en Mailpit.
+2. En otra ventana privada entra como `staff@pizzeria.test`: el pedido aparece en el tablero (con sonido y la campana). Acéptalo, prepáralo, márcalo listo y asígnale repartidor.
+3. Entra como `courier@pizzeria.test` (mejor desde el celular o en vista móvil): "Salir a entregar" y "Marcar entregado".
+4. Entra como `admin@pizzeria.test` y abre el **Panel** para ver las ventas.
+
+Si nadie acepta un pedido en 10 minutos, el scheduler lo rechaza solo y avisa al cliente.
 
 ## Comandos útiles
 
 ```bash
 docker compose ps                                   # estado de los servicios
 docker compose logs -f app                          # logs en vivo
+docker compose logs --tail=20 queue scheduler       # jobs procesados y tareas programadas
 docker compose exec -T app php artisan <comando>    # artisan
-docker compose exec -T app php artisan test         # tests
+docker compose exec -T app php artisan test         # tests (BD delivery_test, no toca la de desarrollo)
+docker compose exec -T app ./vendor/bin/pint        # formato PSR-12
+docker compose exec -T app php artisan orders:auto-reject   # rechazo automático a mano
+docker compose exec -T app php artisan queue:failed         # jobs fallidos (queue:retry all para reintentar)
 docker compose exec -T vite npm <comando>           # npm
 docker compose exec -T db psql -U delivery -d delivery_demo
 docker compose down                                 # detener (conserva datos)
 docker compose down -v                              # reset total (borra la BD)
 ```
+
+## Tests
+
+225 tests de Feature sobre PostgreSQL (`delivery_test`), organizados por área en `src/tests/Feature`: `Tenancy`, `Auth`, `Domain`, `Admin`, `Checkout`, `Orders`, `Customer`. Cubren las historias de usuario (HU-01…HU-10), la máquina de estados del pedido, los permisos por rol y el aislamiento entre restaurantes.
 
 ## Troubleshooting
 
@@ -96,5 +132,11 @@ docker compose down -v                              # reset total (borra la BD)
 | `Failed opening vendor/autoload.php` | `docker compose run --rm -T app composer install` |
 | VS Code: `Undefined type 'Illuminate\...'` | `docker compose cp app:/var/www/html/vendor/. src/vendor` y recargar la ventana |
 | Página sin estilos | Verificar que `vite` esté corriendo (`docker compose logs vite`) y hacer Ctrl+F5 |
+| Una clase nueva de Tailwind no se aplica | `docker compose restart vite` y recargar (caché del CSS con polling en Windows) |
 | Cambios en `.env` no se aplican | `docker compose restart app queue scheduler` |
+| Cambié un listener o notificación y sigue igual | `docker compose restart queue` (el worker guarda el código en memoria) |
+| No llegan correos | Revisar `docker compose logs queue` y http://localhost:8026 |
+| Imágenes de productos no se ven | `docker compose exec -T app php artisan storage:link` |
+| Vista que no se actualiza | `docker compose exec -T app php artisan view:clear` |
 | Puerto ocupado | Cambiar el puerto del host en `docker-compose.yml` (para Vite, también en `src/vite.config.js`) |
+| Errores de *lock* de git en OneDrive | Mover el proyecto fuera de OneDrive (p. ej. `C:\dev\`) |

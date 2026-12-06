@@ -18,7 +18,7 @@
 - [ ] SUP-05 Tiempo real con `wire:poll`
 
 ## 1. Infraestructura Docker
-- [ ] `git init` + `.gitignore` (DOC-04)
+- [x] `git init` + `.gitignore` (DOC-04) — un commit por fase en `main`, publicado en GitHub
 - [x] `docker-compose.yml` con `app`, `vite`, `db`, `queue`, `scheduler`, `mailpit` (puertos 8002 / 5175 / 5435 / 8026)
 - [x] `docker/app/Dockerfile` PHP 8.4 + `pdo_pgsql`, `intl`, `zip`, `bcmath`, `opcache`, `pcntl` (sin Node)
 - [x] Healthcheck en `db` y `depends_on: service_healthy`
@@ -96,8 +96,8 @@
 - [x] Top de productos y ventas por día (RF-DSH-02, 03) — top 5 por unidades e ingresos; barras de ventas de 7 o 30 días con los días sin ventas en 0; también tiempos promedio de preparación y entrega (RF-DSH-04). 8 tests en `tests/Feature/Admin/DashboardTest.php` — 225 tests en verde
 
 ## 12. Verificación final y documentación
-- [ ] `php artisan test` en verde
-- [ ] `pint` sin cambios pendientes
-- [ ] Flujo completo probado en el navegador: registro del restaurante → menú → pedido del cliente → tablero → reparto → entregado
-- [ ] Persistencia tras `docker compose down && up -d`
-- [ ] README completo (DOC-01, DOC-02), con credenciales demo
+- [x] `php artisan test` en verde — 225 tests (666 aserciones)
+- [x] `pint` sin cambios pendientes — `pint --test` en verde
+- [x] Flujo completo probado en el navegador: registro del restaurante → menú → pedido del cliente → tablero → reparto → entregado — restaurante nuevo "Café Recorrido": horario, zona, categoría, producto y repartidor creados por su admin; cliente registrado; pedido `CAF-000001` en efectivo aceptado, preparado, asignado, despachado y entregado por el repartidor (móvil); efectivo marcado pagado, historial completo y 4 correos en Mailpit
+- [x] Persistencia tras `docker compose down && up -d` — mismos tenants, usuarios y pedidos antes y después
+- [x] README completo (DOC-01, DOC-02), con credenciales demo — funcionalidades por rol, puertos en una sola tabla, instalación con `migrate --seed`, recorrido sugerido, comandos, tests y troubleshooting

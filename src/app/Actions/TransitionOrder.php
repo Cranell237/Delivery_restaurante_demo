@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\OrderType;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Events\OrderStatusChanged;
 use App\Exceptions\InvalidOrderTransition;
 use App\Models\Order;
 use App\Models\User;
@@ -76,7 +77,8 @@ class TransitionOrder
                 'note' => $reason,
             ]);
 
-            // RN-14: el evento OrderStatusChanged se agrega en la Fase 10 (colas y correos).
+            // RN-14 (se despacha al confirmar la transacción: ShouldDispatchAfterCommit).
+            OrderStatusChanged::dispatch($locked, $from, $to, $by?->id);
 
             return $locked;
         });

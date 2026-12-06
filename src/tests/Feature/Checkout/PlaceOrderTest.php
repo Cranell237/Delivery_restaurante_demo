@@ -5,6 +5,7 @@ namespace Tests\Feature\Checkout;
 use App\Actions\PlaceOrder;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Events\OrderPlaced;
 use App\Models\Address;
 use App\Models\Category;
 use App\Models\DeliveryZone;
@@ -15,6 +16,7 @@ use App\Models\Product;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -98,6 +100,20 @@ class PlaceOrderTest extends TestCase
         $this->assertDatabaseHas('order_status_histories', [
             'order_id' => $order->id, 'from_status' => null, 'to_status' => 'pending',
         ]);
+    }
+
+    public function test_rf_not_03_placing_an_order_dispatches_order_placed_and_a_failed_one_does_not(): void
+    {
+        Event::fake([OrderPlaced::class]);
+
+        $order = $this->place(['a' => $this->line($this->pizza, 2)]);
+        Event::assertDispatched(OrderPlaced::class, fn ($e) => $e->order->is($order));
+
+        $this->assertOrderFails('Pago rechazado', fn () => $this->place(
+            ['a' => $this->line($this->pizza, 2)],
+            ['payment_method' => 'card', 'card_number' => '4000 0000 0000 0002'],
+        ));
+        Event::assertDispatchedTimes(OrderPlaced::class, 1);
     }
 
     public function test_paused_restaurant_does_not_receive_orders(): void

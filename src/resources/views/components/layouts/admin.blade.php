@@ -107,6 +107,7 @@
                     </div>
                 @endif
                 {{ $actions ?? '' }}
+                <livewire:staff.notification-bell />
             </div>
         </header>
 

@@ -200,14 +200,23 @@ class Tenant extends Model
     /**
      * URL absoluta del subdominio del tenant, conservando el esquema y
      * el puerto del request actual (http://pizzeria.localhost:8002/login).
+     * En la cola o el scheduler no hay request: se usan los de APP_URL.
      */
     public function url(string $path = '/'): string
     {
-        $request = request();
-        $port = $request->getPort();
-        $defaultPort = $request->isSecure() ? 443 : 80;
+        if (app()->runningInConsole() && ! app()->runningUnitTests()) {
+            $appUrl = parse_url((string) config('app.url'));
+            $scheme = $appUrl['scheme'] ?? 'http';
+            $port = $appUrl['port'] ?? null;
+            $defaultPort = $scheme === 'https' ? 443 : 80;
+        } else {
+            $request = request();
+            $scheme = $request->getScheme();
+            $port = $request->getPort();
+            $defaultPort = $request->isSecure() ? 443 : 80;
+        }
 
-        return $request->getScheme().'://'.$this->host()
+        return $scheme.'://'.$this->host()
             .($port && $port !== $defaultPort ? ':'.$port : '')
             .'/'.ltrim($path, '/');
     }

@@ -86,10 +86,10 @@
 - [x] Mis pedidos y cancelación en `pendiente` (RF-CLI-02, 03) — Stitch 08 (activos primero, paginado); cancelar con confirmación vía `TransitionOrder` (RN-12; tarjeta → reembolso RN-33). HU-07: 7 tests en `tests/Feature/Customer` — 206 tests en verde
 
 ## 10. Eventos, colas y scheduler
-- [ ] Eventos `OrderPlaced` y `OrderStatusChanged` con sus listeners
-- [ ] Correos en cola, visibles en Mailpit (RF-NOT-01)
-- [ ] Notificaciones en la app para el personal (RF-NOT-02)
-- [ ] Rechazo automático en el scheduler + test (RF-AUTO-01, HU-08)
+- [x] Eventos `OrderPlaced` y `OrderStatusChanged` con sus listeners (RF-NOT-03, RN-14) — los disparan `PlaceOrder` y `TransitionOrder` con `ShouldDispatchAfterCommit`; listeners en cola con 3 reintentos (fallidos a `failed_jobs`, RF-AUTO-03)
+- [x] Correos en cola, visibles en Mailpit (RF-NOT-01) — confirmación con detalle y enlace de seguimiento; avisos de aceptado, rechazado, listo para retirar, en camino, entregado, fallido y cancelado por el restaurante
+- [x] Notificaciones en la app para el personal (RF-NOT-02) — canal `database` a admin/staff activos + campana con no leídas en el panel (RF-NOT-04)
+- [x] Rechazo automático en el scheduler + test (RF-AUTO-01, HU-08) — comando `orders:auto-reject` cada minuto con `withoutOverlapping`, motivo "No aceptado a tiempo", historial con `user_id = null` y correo al cliente — 217 tests en verde
 
 ## 11. Dashboard
 - [ ] Métricas del día (RF-DSH-01)

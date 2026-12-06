@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\OrderType;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Events\OrderPlaced;
 use App\Models\Address;
 use App\Models\Order;
 use App\Models\Tenant;
@@ -182,6 +183,9 @@ class PlaceOrder
                 'from_status' => null,
                 'to_status' => OrderStatus::Pending,
             ]);
+
+            // RF-NOT-03: correo al cliente y aviso al personal, después del commit.
+            OrderPlaced::dispatch($order);
 
             return $order;
         });

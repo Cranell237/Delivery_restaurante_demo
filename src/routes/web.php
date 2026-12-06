@@ -64,6 +64,7 @@ Route::middleware(['tenant', 'auth'])->group(function () {
             ->middleware('role:admin,staff')->name('products.availability');
 
         Route::middleware('role:admin')->group(function () {
+            Route::get('dashboard', Admin\DashboardController::class)->name('dashboard');   // Fase 11
             Route::get('settings', [Admin\SettingsController::class, 'edit'])->name('settings.edit');
             Route::put('settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
             Route::put('settings/hours', [Admin\SettingsController::class, 'updateHours'])->name('settings.hours');

@@ -92,8 +92,8 @@
 - [x] Rechazo automático en el scheduler + test (RF-AUTO-01, HU-08) — comando `orders:auto-reject` cada minuto con `withoutOverlapping`, motivo "No aceptado a tiempo", historial con `user_id = null` y correo al cliente — 217 tests en verde
 
 ## 11. Dashboard
-- [ ] Métricas del día (RF-DSH-01)
-- [ ] Top de productos y ventas por día (RF-DSH-02, 03)
+- [x] Métricas del día (RF-DSH-01) — Stitch 09 en `/admin/dashboard` (solo admin), rangos hoy / 7 / 30 días: pedidos, ventas (sin rechazados, cancelados ni fallidos), ticket promedio, pendientes ahora y pedidos por estado (HU-09)
+- [x] Top de productos y ventas por día (RF-DSH-02, 03) — top 5 por unidades e ingresos; barras de ventas de 7 o 30 días con los días sin ventas en 0; también tiempos promedio de preparación y entrega (RF-DSH-04). 8 tests en `tests/Feature/Admin/DashboardTest.php` — 225 tests en verde
 
 ## 12. Verificación final y documentación
 - [ ] `php artisan test` en verde

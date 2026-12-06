@@ -4,6 +4,7 @@ use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\FindRestaurantController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderHistoryController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StorefrontController;
 use Illuminate\Http\Request;
@@ -31,10 +32,11 @@ Route::middleware(['tenant', 'auth'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Pantallas de inicio por rol. Se reemplazan en las fases 8 (tablero y reparto).
-    Route::view('/admin/orders', 'staff.orders.board')
-        ->middleware('role:admin,staff')
-        ->name('orders.board');
+    // Fase 8: tablero e historial (admin/staff) y "Mis entregas" (repartidor).
+    Route::middleware('role:admin,staff')->group(function () {
+        Route::view('/admin/orders', 'staff.orders.board')->name('orders.board');
+        Route::get('/admin/orders/history', OrderHistoryController::class)->name('orders.index');
+    });
 
     Route::view('/deliveries', 'courier.deliveries.index')
         ->middleware('role:courier')

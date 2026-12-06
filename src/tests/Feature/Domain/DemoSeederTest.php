@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Domain;
 
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Tenant;
 use App\Tenancy\TenantManager;
@@ -20,6 +21,7 @@ class DemoSeederTest extends TestCase
     private const TABLES = [
         'tenants', 'users', 'business_hours', 'delivery_zones', 'addresses',
         'categories', 'products', 'modifier_groups', 'modifier_options',
+        'orders', 'order_items', 'payments', 'order_status_histories',
     ];
 
     private function counts(): array
@@ -39,6 +41,20 @@ class DemoSeederTest extends TestCase
         $this->assertSame(8, $first['users']);
         $this->assertSame(14, $first['business_hours']);
         $this->assertSame(6, $first['delivery_zones']);
+        $this->assertSame(16, $first['orders']);   // OrderSeeder::TARGET por restaurante
+    }
+
+    public function test_demo_orders_cover_the_board_columns_with_history(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        app(TenantManager::class)->setTenant(Tenant::where('slug', 'pizzeria')->sole());
+
+        $statuses = Order::pluck('status')->map->value->unique()->sort()->values()->all();
+        $this->assertSame(['accepted', 'delivered', 'on_the_way', 'pending', 'preparing', 'ready', 'rejected'], $statuses);
+        $this->assertSame('PIZ-000001', Order::orderBy('id')->first()->code);
+        $this->assertNotNull(Order::where('status', 'on_the_way')->sole()->courier_id);
+        $this->assertSame(6, Order::where('status', 'delivered')->sole()->statusHistory()->count());
     }
 
     public function test_demo_menu_has_required_size_group_on_pizzas(): void

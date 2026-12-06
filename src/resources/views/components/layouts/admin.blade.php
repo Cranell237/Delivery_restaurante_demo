@@ -5,7 +5,8 @@
     $user = auth()->user();
     $tenant = $currentTenant;
     $links = array_filter([
-        ['orders.board', 'view_kanban', __('Tablero de pedidos'), true, ['orders.*']],
+        ['orders.board', 'view_kanban', __('Tablero de pedidos'), true, ['orders.board']],
+        ['orders.index', 'history', __('Historial'), true, ['orders.index']],
         ['admin.menu.index', 'restaurant_menu', __('Menú'), $user->isAdmin(), ['admin.menu.*', 'admin.products.*', 'admin.categories.*']],
         ['admin.settings.edit', 'settings', __('Configuración'), $user->isAdmin(), ['admin.settings.*', 'admin.zones.*']],
         ['admin.users.index', 'group', __('Usuarios'), $user->isAdmin(), ['admin.users.*']],

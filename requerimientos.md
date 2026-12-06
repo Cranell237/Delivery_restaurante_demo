@@ -45,7 +45,7 @@
 - [x] Registro de restaurante en el dominio central (HU-01): landing de Stitch 01 + `/register`, acción `RegisterRestaurant` en transacción, slug único con sufijo `-1`, `-2`… y subdominios reservados
 - [x] Registro de clientes (con teléfono) y login filtrado por tenant; `/login` central pide el subdominio del restaurante
 - [x] Enum `UserRole`, `TenantPolicy`, `UserPolicy` (incluye RN-61), middleware `role:` y redirección por rol (RF-AUT-07)
-- [x] Test de aislamiento de tenants (HU-10) — el caso `/orders/{id}` se agrega en la Fase 8
+- [x] Test de aislamiento de tenants (HU-10) — `/orders/{id}` de otro restaurante da 404 (Fase 7) y el tablero no abre pedidos ajenos (Fase 8)
 - [x] Tests sobre PostgreSQL `delivery_test` (RNF-QA-04), forzado en `phpunit.xml`; seeders `TenantSeeder` y `UserSeeder` idempotentes — 67 tests en verde
 
 ## 5. Modelo de dominio
@@ -53,7 +53,7 @@
 - [x] Enums `OrderType`, `OrderStatus` (grafo de transiciones, `isFinal`, `color`, `timestampColumn`), `PaymentMethod`, `PaymentStatus`
 - [x] Modelos con `#[Fillable]`, casts y relaciones; todos con `BelongsToTenant`; `Product` con SoftDeletes; `Order.status` fuera de Fillable (RN-16)
 - [x] Factories para todos los modelos (trait `InheritsTenant`: el hijo siempre queda en el tenant del padre)
-- [ ] Seeders idempotentes (tenants + horarios, usuarios, zonas, menú con modificadores, direcciones) — ✅ todo salvo **pedidos**: `OrderSeeder` se hace en la Fase 7/8, porque debe usar `PlaceOrder`/`TransitionOrder`
+- [x] Seeders idempotentes (tenants + horarios, usuarios, zonas, menú con modificadores, direcciones y pedidos) — `OrderSeeder` (Fase 8) completa hasta 8 pedidos por restaurante usando `PlaceOrder`, `AssignCourier` y `TransitionOrder`
 - [x] `migrate:fresh --seed` funciona; un segundo `db:seed` no duplica datos (verificado a mano y con `DemoSeederTest`) — 106 tests en verde
 
 ## 6. Configuración y menú (panel admin)
@@ -70,16 +70,16 @@
 - [x] Carrito Livewire en sesión (RF-CAT-02…04)
 - [x] Direcciones del cliente (RF-CLI-04)
 - [x] Acciones `CalculateOrderTotals` + `PlaceOrder` (transacción, RN-01…RN-09, RN-20…RN-28, RN-50…RN-52)
-- [x] Pago en efectivo y tarjeta simulada (RN-30…RN-32; RN-33 reembolso al cancelar → Fase 8)
+- [x] Pago en efectivo y tarjeta simulada (RN-30…RN-32; RN-33 reembolso al rechazar/cancelar, hecho en la Fase 8)
 - [x] Pantalla de confirmación (RF-CHK-08)
 - [x] Tests de checkout (HU-04): 34 tests en `tests/Feature/Checkout` — el correo de confirmación de HU-04 queda para la Fase 10 (eventos y colas)
 
 ## 8. Gestión de pedidos y reparto
-- [ ] `OrderStatus::canTransitionTo()` + acción `TransitionOrder` con `lockForUpdate` e historial (RN-10…RN-16)
-- [ ] Tablero Livewire con `wire:poll` (RF-PED-01…07)
-- [ ] Historial y filtros de pedidos (RF-PED-09)
-- [ ] Asignación de repartidor y vista "Mis entregas" (RF-REP-01…06)
-- [ ] Tests de la máquina de estados y de las Policies (HU-05, HU-06)
+- [x] `OrderStatus::canTransitionTo()` + acción `TransitionOrder` con `lockForUpdate` e historial (RN-10…RN-16) — también RN-30 (efectivo pagado al entregar), RN-33 (reembolso de tarjeta), RN-40/41 (hora estimada); el evento de RN-14 queda para la Fase 10
+- [x] Tablero Livewire con `wire:poll` (RF-PED-01…07) — Stitch 10/11: columnas por estado, aviso de pedido nuevo, modales aceptar (minutos) / rechazar (motivo), panel de detalle con historial
+- [x] Historial y filtros de pedidos (RF-PED-09) — fecha, estado, tipo y código, paginado; abre el pedido en el panel del tablero
+- [x] Asignación de repartidor y vista "Mis entregas" (RF-REP-01…06) — `AssignCourier` (se permite desde Aceptado hasta Listo); Stitch 12 móvil con cobro en efectivo, "Salir a entregar", "Marcar entregado" y "No se pudo entregar" con motivo
+- [x] Tests de la máquina de estados y de las Policies (HU-05, HU-06): `tests/Feature/Orders` (27 tests) — 199 tests en verde
 
 ## 9. Área del cliente
 - [ ] Seguimiento con línea de tiempo (RF-CLI-01)

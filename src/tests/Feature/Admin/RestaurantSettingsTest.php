@@ -77,6 +77,31 @@ class RestaurantSettingsTest extends TestCase
         ])->assertSessionHasErrors('logo');
     }
 
+    public function test_admin_uploads_cover_and_it_replaces_the_previous_one(): void
+    {
+        Storage::fake('public');
+        $send = fn ($file) => $this->actingAs($this->admin)->put('/admin/settings', [
+            'section' => 'details',
+            'name' => $this->tenant->name,
+            'currency' => 'USD',
+            'cover' => $file,
+        ]);
+
+        $send($this->fakePng())->assertSessionHasNoErrors();
+        $first = $this->tenant->refresh()->cover_path;
+        Storage::disk('public')->assertExists($first);
+
+        $send($this->fakePng())->assertSessionHasNoErrors();
+        $second = $this->tenant->refresh()->cover_path;
+        $this->assertNotSame($first, $second);
+        Storage::disk('public')->assertMissing($first);
+
+        $this->get($this->tenant->url())->assertSee($this->tenant->coverUrl(), false);
+
+        $send(UploadedFile::fake()->create('portada.pdf', 10, 'application/pdf'))
+            ->assertSessionHasErrors('cover');
+    }
+
     public function test_at_least_one_order_type_and_payment_method(): void
     {
         $this->actingAs($this->admin)->put('/admin/settings', [

@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  * Restaurante de la plataforma. No usa BelongsToTenant: es la raíz.
  */
 #[Fillable([
-    'name', 'slug', 'phone', 'address', 'description', 'logo_path', 'currency',
+    'name', 'slug', 'phone', 'address', 'description', 'logo_path', 'cover_path', 'currency',
     'is_active', 'is_paused', 'accepts_delivery', 'accepts_pickup',
     'accepts_cash', 'accepts_card', 'prep_time_minutes', 'pickup_min_order',
 ])]
@@ -108,6 +108,14 @@ class Tenant extends Model
     public function logoUrl(): ?string
     {
         return $this->logo_path ? asset('storage/'.$this->logo_path) : null;
+    }
+
+    /**
+     * URL de la imagen de portada (banner del menú), o null si no tiene.
+     */
+    public function coverUrl(): ?string
+    {
+        return $this->cover_path ? asset('storage/'.$this->cover_path) : null;
     }
 
     /**

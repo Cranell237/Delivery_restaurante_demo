@@ -58,6 +58,7 @@
 
 ## 6. Configuración y menú (panel admin)
 - [x] Datos del restaurante + logo (RF-CFG-01)
+- [x] Extra: portada del menú (`tenants.cover_path`), imágenes demo en `database/seeders/images` (`DemoImagesSeeder`) y foto de fondo en las pantallas de acceso
 - [x] Horarios (RF-CFG-02) y pausa (RF-CFG-03)
 - [x] Zonas de reparto (RF-CFG-04)
 - [x] CRUD de categorías y productos con Form Requests (RF-MEN-01, 02, 06)

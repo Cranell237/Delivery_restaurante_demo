@@ -72,6 +72,8 @@ docker compose exec -T app php artisan migrate --seed
 docker compose exec -T app php artisan storage:link
 ```
 
+Los datos demo incluyen **imágenes**: logo, portada y fotos de los productos de cada restaurante demo, guardadas en `src/database/seeders/images/{slug}/` (créditos en `CREDITOS.md` de esa carpeta). Las copia `DemoImagesSeeder` al disco público sin pisar las que suba el admin; para volver a aplicarlas: `docker compose exec -T app php artisan db:seed --class=DemoImagesSeeder`. La foto de fondo de las pantallas de acceso está en `src/public/images/login-bg.jpg`.
+
 El servicio `vite` ejecuta `npm install` y `npm run dev` automáticamente. Los datos se guardan en un volumen de Docker: sobreviven a `docker compose down` y `up -d`.
 
 ### (Opcional) Autocompletado en el IDE

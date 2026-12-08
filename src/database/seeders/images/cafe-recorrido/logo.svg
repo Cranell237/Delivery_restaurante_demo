@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Café Recorrido">
+  <circle cx="128" cy="128" r="128" fill="#78350F"/>
+  <circle cx="128" cy="128" r="114" fill="none" stroke="#FDE68A" stroke-width="3"/>
+  <!-- Vapor -->
+  <g fill="none" stroke="#FEF3C7" stroke-width="5" stroke-linecap="round">
+    <path d="M108 52 q-8 10 0 20 q8 10 0 20"/>
+    <path d="M128 46 q-8 10 0 20 q8 10 0 20"/>
+    <path d="M148 52 q-8 10 0 20 q8 10 0 20"/>
+  </g>
+  <!-- Taza -->
+  <path d="M84 104 h88 v26 a44 34 0 0 1 -88 0 Z" fill="#FFFBEB"/>
+  <path d="M172 112 a16 16 0 0 1 0 30" fill="none" stroke="#FFFBEB" stroke-width="8"/>
+  <rect x="76" y="164" width="104" height="8" rx="4" fill="#FFFBEB"/>
+  <text x="128" y="204" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-weight="700" fill="#FFFFFF">Café</text>
+  <text x="128" y="228" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#FDE68A" letter-spacing="4">RECORRIDO</text>
+</svg>

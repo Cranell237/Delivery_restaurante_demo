@@ -41,13 +41,16 @@ class SettingsController extends Controller
     public function update(UpdateRestaurantRequest $request): RedirectResponse
     {
         $tenant = $this->tenancy->tenant();
-        $data = $request->safe()->except(['section', 'logo']);
+        $data = $request->safe()->except(['section', 'logo', 'cover']);
 
-        if ($request->hasFile('logo')) {
-            if ($tenant->logo_path) {
-                Storage::disk('public')->delete($tenant->logo_path);
+        // Logo y portada: se reemplaza el archivo anterior si se sube uno nuevo
+        foreach (['logo' => 'logo_path', 'cover' => 'cover_path'] as $input => $column) {
+            if ($request->hasFile($input)) {
+                if ($tenant->{$column}) {
+                    Storage::disk('public')->delete($tenant->{$column});
+                }
+                $data[$column] = $request->file($input)->store("tenants/{$tenant->id}", 'public');
             }
-            $data['logo_path'] = $request->file('logo')->store("tenants/{$tenant->id}", 'public');
         }
 
         $tenant->update($data);

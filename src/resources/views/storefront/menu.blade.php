@@ -7,11 +7,15 @@
     {{-- Portada e información del restaurante --}}
     <div class="max-w-7xl w-full mx-auto px-md lg:px-lg pt-lg">
         <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden shadow-sm">
-            <div class="h-28 md:h-44 w-full bg-gradient-to-r from-brand-orange to-primary"></div>
+            @if ($tenant->coverUrl())
+                <img src="{{ $tenant->coverUrl() }}" alt="" class="h-28 md:h-44 w-full object-cover">
+            @else
+                <div class="h-28 md:h-44 w-full bg-gradient-to-r from-brand-orange to-primary"></div>
+            @endif
             <div class="p-md md:p-lg flex items-start gap-md">
                 <div class="-mt-12 w-20 h-20 rounded-full bg-brand-orange text-on-primary border-4 border-surface-container-lowest shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
                     @if ($tenant->logoUrl())
-                        <img src="{{ $tenant->logoUrl() }}" alt="" class="w-full h-full object-cover">
+                        <img src="{{ $tenant->logoUrl() }}" alt="{{ __('Logo de :name', ['name' => $tenant->name]) }}" class="w-full h-full object-cover bg-surface-container-lowest">
                     @else
                         <x-icon name="restaurant" class="text-[36px]" />
                     @endif

@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             DeliveryZoneSeeder::class,
             MenuSeeder::class,
+            DemoImagesSeeder::class,
             AddressSeeder::class,
             OrderSeeder::class,
         ]);

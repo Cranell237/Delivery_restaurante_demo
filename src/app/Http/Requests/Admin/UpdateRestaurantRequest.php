@@ -50,6 +50,7 @@ class UpdateRestaurantRequest extends FormRequest
                 'description' => ['nullable', 'string', 'max:500'],
                 'currency' => ['required', 'string', 'in:'.implode(',', array_keys(config('delivery.currencies')))],
                 'logo' => ['nullable', 'image', 'mimes:'.implode(',', $uploads['mimes']), 'max:'.$uploads['max_kb']],
+                'cover' => ['nullable', 'image', 'mimes:'.implode(',', $uploads['mimes']), 'max:'.$uploads['max_kb']],
             ],
         };
     }

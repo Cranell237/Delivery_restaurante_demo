@@ -18,6 +18,15 @@
             </div>
         </div>
 
+        <div class="flex flex-col gap-xs">
+            <x-input-label for="cover" :value="__('Portada del menú (JPG, PNG o WEBP, máx. 2 MB; ideal 1600 × 600)')" />
+            @if ($tenant->coverUrl())
+                <img src="{{ $tenant->coverUrl() }}" alt="{{ __('Portada actual') }}" class="w-full h-28 md:h-36 rounded-md object-cover border border-outline-variant">
+            @endif
+            <input id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" class="font-body text-body-md text-on-surface-variant file:mr-sm file:px-md file:py-xs file:rounded-md file:border file:border-outline file:bg-surface-container-lowest file:font-label file:text-label-lg file:text-on-surface hover:file:bg-surface-container-low">
+            <x-input-error :messages="$errors->get('cover')" />
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
             <div class="flex flex-col gap-xs">
                 <x-input-label for="name" :value="__('Nombre del restaurante')" />

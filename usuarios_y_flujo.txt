@@ -1,0 +1,167 @@
+================================================================================
+ DELIVERY_RESTAURANTE_DEMO — USUARIOS Y FLUJO DE LA APP
+ Generado el 2026-12-08
+ Repositorio: https://github.com/Cranell237/Delivery_restaurante_demo
+================================================================================
+
+SaaS de delivery multi-restaurante (multi-tenant por subdominio).
+Cada restaurante vive en {slug}.localhost:8002. El dominio central
+(localhost:8002) sirve para registrar o buscar un restaurante.
+
+
+--------------------------------------------------------------------------------
+ 1. ACCESOS
+--------------------------------------------------------------------------------
+
+  Portal central (registro / buscar restaurante) ...... http://localhost:8002
+  Pizzería Don Mario .................................. http://pizzeria.localhost:8002
+  Sushi Nikko ......................................... http://sushi.localhost:8002
+  Café Recorrido (creado en la prueba final) .......... http://cafe-recorrido.localhost:8002
+  Mailpit (bandeja de correos de prueba) .............. http://localhost:8026
+  Panel de métricas (solo admin) ...................... /admin/dashboard
+
+
+--------------------------------------------------------------------------------
+ 2. USUARIOS
+--------------------------------------------------------------------------------
+
+  CONTRASEÑA DE TODOS LOS USUARIOS DEMO: password
+  (Son cuentas de demostración, solo para el entorno local. No usar en producción.)
+
+  Patrón del correo: {rol}@{slug}.test   →   admin@pizzeria.test, cliente@sushi.test, etc.
+
+  --- Pizzería Don Mario (pizzeria) ---
+    admin    | admin@pizzeria.test     | Administrador Pizzería Don Mario | activo
+    staff    | staff@pizzeria.test     | Operador Pizzería Don Mario      | activo
+    courier  | courier@pizzeria.test   | Repartidor Pizzería Don Mario    | activo
+    customer | cliente@pizzeria.test   | Cliente Demo Pizzería Don Mario  | activo
+
+  --- Sushi Nikko (sushi) ---
+    admin    | admin@sushi.test        | Administrador Sushi Nikko        | activo
+    staff    | staff@sushi.test        | Operador Sushi Nikko             | activo
+    courier  | courier@sushi.test      | Repartidor Sushi Nikko           | activo
+    customer | cliente@sushi.test      | Cliente Demo Sushi Nikko         | activo
+
+  --- Café Recorrido (cafe-recorrido) — solo en la BD de desarrollo ---
+    admin    | admin@cafe-recorrido.test   | Ana Recorrido      | activo
+    courier  | courier@cafe-recorrido.test | Beto Repartidor    | activo
+    customer | cliente@cafe-recorrido.test | Carla Cliente      | activo
+    (este restaurante no tiene usuario "staff")
+
+
+--------------------------------------------------------------------------------
+ 3. ROLES: QUÉ VE Y QUÉ PUEDE HACER CADA UNO
+--------------------------------------------------------------------------------
+
+  ADMIN      Al entrar va al tablero de pedidos. Acceso total:
+             - Panel de métricas (ventas, pedidos, top de productos, por día)
+             - Configuración (datos, logo, portada, horarios, zonas, opciones de pedido)
+             - Menú (categorías, productos con imagen, grupos de opciones)
+             - Usuarios (crear/editar/activar/desactivar personal)
+             - Pedidos: tablero, historial y todos los cambios de estado
+
+  STAFF      Al entrar va al tablero de pedidos. Operación diaria:
+             - Gestionar pedidos (aceptar, preparar, listo, entregar en recojo)
+             - Pausar / reanudar el restaurante
+             - Marcar productos agotados / disponibles
+             (NO entra a métricas, configuración, menú ni usuarios)
+
+  COURIER    Al entrar va a "Mis entregas":
+             - Solo ve los pedidos asignados a él mismo
+             - Salir a repartir, marcar entregado o fallido (con motivo)
+             - Un pedido que no es suyo devuelve 404
+
+  CUSTOMER   Al entrar va al menú del restaurante:
+             - Armar carrito, hacer checkout (delivery o recojo)
+             - Pagar en efectivo (con vuelto) o tarjeta simulada
+             - Ver y seguir sus pedidos; cancelar mientras estén pendientes
+             - Guardar y gestionar sus direcciones
+
+
+--------------------------------------------------------------------------------
+ 4. FLUJO DE UN PEDIDO (máquina de estados)
+--------------------------------------------------------------------------------
+
+   Cliente arma carrito  →  CHECKOUT  →  [PENDIENTE]
+        |
+        |  Staff/Admin: Aceptar (fija minutos de preparación 5–120)
+        v
+   [ACEPTADO]  →  Preparando  →  [EN PREPARACIÓN]  →  Listo  →  [LISTO]
+        |                                                         |
+        |                                      Delivery: asignar repartidor
+        |                                                         v
+        |                                              [EN CAMINO] → [ENTREGADO]
+        |                                                         \→ [FALLIDO] (con motivo)
+        |                                      Recojo: [LISTO] → [ENTREGADO] (sin repartidor)
+        |
+        +→ Salidas tempranas:
+             [PENDIENTE] → RECHAZADO (con motivo)     (admin/staff)
+             [PENDIENTE] → CANCELADO                  (cliente dueño o admin)
+             [ACEPTADO]  → CANCELADO (con motivo)     (solo admin)
+
+  QUIÉN PUEDE HACER CADA CAMBIO (OrderPolicy::transition):
+    Pendiente  → Aceptado / Rechazado ........ Admin, Staff
+    Aceptado   → Preparando → Listo .......... Admin, Staff
+    Pendiente  → Cancelado ................... Cliente dueño del pedido, Admin
+    Aceptado   → Cancelado ................... Solo Admin
+    Listo      → En camino ................... Admin, Staff, repartidor asignado
+    Listo      → Entregado (recojo) .......... Admin, Staff
+    En camino  → Entregado / Fallido ......... Admin, repartidor asignado
+
+  REGLAS EN CADA CAMBIO (todo pasa por la acción TransitionOrder, con lockForUpdate):
+    - Rechazar, cancelar un pedido aceptado o marcar fallido EXIGE un motivo.
+    - Para salir a repartir debe haber un repartidor asignado.
+    - Efectivo: el pago queda PAGADO al entregar.
+    - Tarjeta: el pago queda REEMBOLSADO si se rechaza o cancela.
+    - Cada cambio guarda una línea de historial (quién, cuándo, de→a, motivo).
+    - Pedido pendiente más de 10 min sin atender → RECHAZO AUTOMÁTICO (scheduler).
+
+
+--------------------------------------------------------------------------------
+ 5. FLUJO POR PANTALLA
+--------------------------------------------------------------------------------
+
+  CLIENTE (tienda)
+    /                     Menú: categorías y productos (agotados sin botón de compra).
+    (modal de producto)   Opciones con mín/máx (ej. Tamaño: 1; Extras: 0–3), cantidad, nota.
+    (carrito)             En sesión; solo guarda ids y cantidades, nunca precios.
+    /checkout             Delivery o recojo; dirección; efectivo (vuelto) o tarjeta simulada.
+    /orders/{id}          Seguimiento en vivo (se refresca solo cada 10 s); cancelar si pendiente.
+    /orders               "Mis pedidos" (activos primero, 10 por página).
+    /addresses            Mis direcciones.
+    /profile              Perfil.
+
+  STAFF / ADMIN (panel /admin)
+    /admin/orders         Tablero por estado (se refresca cada 5 s); panel de detalle y acciones.
+    (campana)             Aviso de pedido nuevo (revisa cada 15 s).
+    /admin/orders/history Historial con búsqueda y filtros (fecha, estado, tipo, código).
+    (interruptor pausa)   Deja de recibir pedidos.
+    (disponibilidad)      Marcar producto agotado/disponible.
+
+  SOLO ADMIN
+    /admin/dashboard      Métricas (hoy / 7 días / 30 días). "Ventas" excluye rechazado/cancelado/fallido.
+    /admin/settings       Datos + LOGO + PORTADA, horarios, zonas de reparto, opciones de pedido.
+    /admin/menu           Categorías, productos (con imagen), grupos de opciones y precios.
+    /admin/users          Alta/edición de personal; no se puede desactivar al último admin.
+
+  REPARTIDOR
+    /deliveries           Pestañas de entregas pendientes y terminadas; dirección, monto, vuelto.
+
+  CENTRAL (localhost:8002)
+    /                     Landing de la plataforma.
+    /register             Registrar un restaurante (crea tenant + subdominio + primer admin).
+    /login                Buscar restaurante por nombre y llevar a su subdominio.
+
+
+--------------------------------------------------------------------------------
+ 6. SEGUNDO PLANO
+--------------------------------------------------------------------------------
+
+  Cola (contenedor queue):     correo de confirmación al cliente, aviso en la campana al
+                               personal, correos al cliente en cambios importantes. Reintenta 3 veces.
+                               Todos los correos llegan a Mailpit.
+  Scheduler (contenedor):      cada minuto corre orders:auto-reject (rechaza pendientes > 10 min).
+
+================================================================================
+ Fin del documento.
+================================================================================

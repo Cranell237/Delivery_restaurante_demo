@@ -82,6 +82,15 @@ class OrderApiTest extends TestCase
         ];
     }
 
+    public function test_api_root_lists_the_endpoints_without_a_token(): void
+    {
+        $this->get('/api')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertJsonPath('endpoints.0.path', '/api/login')
+            ->assertJsonFragment(['method' => 'POST', 'path' => '/api/pedidos']);
+    }
+
     public function test_login_returns_a_bearer_token_for_the_given_restaurant(): void
     {
         $other = Tenant::factory()->create(['slug' => 'sushi']);

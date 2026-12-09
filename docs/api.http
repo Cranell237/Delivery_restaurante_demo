@@ -4,6 +4,10 @@
 
 @base = http://localhost:8002/api
 
+### 0. Índice de la API (no pide token; también se abre en el navegador)
+GET {{base}}
+Accept: application/json
+
 ### 1. Login del cliente → copiar "token" de la respuesta en @token
 POST {{base}}/login
 Accept: application/json

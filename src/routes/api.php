@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\IndexController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderStatusController;
 use App\Http\Controllers\Api\ProductController;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Route;
 | "Authorization: Bearer …" de Sanctum, y el restaurante sale de ese token
 | (middleware api.tenant). Todas las respuestas son JSON. Prefijo: /api.
 */
+
+Route::get('/', IndexController::class)->name('api.index');
 
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:6,1')

@@ -118,6 +118,7 @@ API JSON sin estado con tokens de **Laravel Sanctum** (prefijo `/api`, dominio c
 
 | Método | Ruta | Qué hace |
 |---|---|---|
+| GET | `/api` | Índice público: lista de endpoints y cómo autenticarse (se puede abrir en el navegador) |
 | POST | `/api/login` | `{restaurant, email, password}` → `{token, token_type: "Bearer", user}` (6 intentos/min) |
 | POST | `/api/logout` | Revoca el token actual |
 | GET | `/api/me` | Usuario y restaurante del token |
@@ -149,7 +150,7 @@ docker compose down -v                              # reset total (borra la BD)
 
 ## Tests
 
-267 tests de Feature sobre PostgreSQL (`delivery_test`), organizados por área en `src/tests/Feature`: `Tenancy`, `Auth`, `Domain`, `Admin`, `Checkout`, `Orders`, `Customer`, `Api`. Cubren las historias de usuario (HU-01…HU-10), la máquina de estados del pedido, los permisos por rol y el aislamiento entre restaurantes.
+268 tests de Feature sobre PostgreSQL (`delivery_test`), organizados por área en `src/tests/Feature`: `Tenancy`, `Auth`, `Domain`, `Admin`, `Checkout`, `Orders`, `Customer`, `Api`. Cubren las historias de usuario (HU-01…HU-10), la máquina de estados del pedido, los permisos por rol y el aislamiento entre restaurantes.
 
 ## Troubleshooting
 

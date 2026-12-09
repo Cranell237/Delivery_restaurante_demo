@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Tenancy\DatabaseTenantContext;
 use App\Tenancy\TenantManager;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -15,6 +16,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Un solo contexto de tenant por request (RNF-MAN-03).
         $this->app->singleton(TenantManager::class);
+        $this->app->singleton(DatabaseTenantContext::class);
     }
 
     /**

@@ -107,6 +107,11 @@ Si nadie acepta un pedido en 10 minutos, el scheduler lo rechaza solo y avisa al
 
 Al entregarse un pedido, la cola genera un **comprobante de venta en PDF** (sin validez tributaria) y se lo envía al cliente por correo; también se descarga desde el seguimiento del pedido y desde el historial del restaurante.
 
+## Aislamiento entre restaurantes (dos barreras)
+
+1. **Aplicación:** el middleware resuelve el restaurante (por subdominio en la web, por token en la API) y un *global scope* de Eloquent filtra todas las consultas por `tenant_id`.
+2. **Base de datos (Row Level Security):** durante cada petición de un restaurante la conexión pasa al rol sin privilegios `delivery_tenant` y fija `app.current_tenant`; las políticas `tenant_isolation` de PostgreSQL (una por tabla con `tenant_id`) no entregan ni aceptan filas de otro restaurante, aunque una consulta se salte el filtro de Eloquent. La consola, las migraciones, los seeders y la cola usan el usuario normal. Se puede apagar con `DELIVERY_RLS=false`.
+
 ## API REST
 
 API JSON sin estado con tokens de **Laravel Sanctum** (prefijo `/api`, dominio central `http://localhost:8002`). No usa subdominio: el restaurante se toma del token del usuario. Usa la misma lógica que la web (`PlaceOrder`, `TransitionOrder`, policies), así que valida precios, stock, horario, zonas y permisos igual.
@@ -144,7 +149,7 @@ docker compose down -v                              # reset total (borra la BD)
 
 ## Tests
 
-262 tests de Feature sobre PostgreSQL (`delivery_test`), organizados por área en `src/tests/Feature`: `Tenancy`, `Auth`, `Domain`, `Admin`, `Checkout`, `Orders`, `Customer`, `Api`. Cubren las historias de usuario (HU-01…HU-10), la máquina de estados del pedido, los permisos por rol y el aislamiento entre restaurantes.
+267 tests de Feature sobre PostgreSQL (`delivery_test`), organizados por área en `src/tests/Feature`: `Tenancy`, `Auth`, `Domain`, `Admin`, `Checkout`, `Orders`, `Customer`, `Api`. Cubren las historias de usuario (HU-01…HU-10), la máquina de estados del pedido, los permisos por rol y el aislamiento entre restaurantes.
 
 ## Troubleshooting
 

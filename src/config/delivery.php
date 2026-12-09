@@ -58,6 +58,15 @@ return [
         'disk' => 'local',
     ],
 
+    // Row Level Security (caso práctico U3 T4): durante cada petición de un
+    // restaurante la conexión pasa a este rol sin privilegios y PostgreSQL
+    // solo deja ver/escribir filas con tenant_id = app.current_tenant.
+    'rls' => [
+        'enabled' => (bool) env('DELIVERY_RLS', true),
+        'role' => 'delivery_tenant',
+        'setting' => 'app.current_tenant',
+    ],
+
     // RNF-REN-03: intervalo de refresco (wire:poll) en segundos.
     'polling' => [
         'board_seconds' => (int) env('DELIVERY_BOARD_POLL_SECONDS', 5),

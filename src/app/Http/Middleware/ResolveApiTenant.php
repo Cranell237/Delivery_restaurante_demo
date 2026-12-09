@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Tenancy\DatabaseTenantContext;
 use App\Tenancy\TenantManager;
 use Closure;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ResolveApiTenant
 {
-    public function __construct(private TenantManager $tenancy) {}
+    public function __construct(private TenantManager $tenancy, private DatabaseTenantContext $database) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -41,6 +42,7 @@ class ResolveApiTenant
 
         $this->tenancy->setTenant($tenant);
 
-        return $next($request);
+        // Igual que en la web: el resto de la petición corre con RLS de PostgreSQL.
+        return $this->database->run($tenant, fn () => $next($request));
     }
 }

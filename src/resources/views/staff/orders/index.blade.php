@@ -70,7 +70,14 @@
                                 <x-badge :tone="$order->payment->status->tone()">{{ $order->payment->method->label() }} · {{ $order->payment->status->label() }}</x-badge>
                             @endif
                         </td>
-                        <td class="px-md py-sm text-right tabular-nums">{{ $currentTenant->money($order->total) }}</td>
+                        <td class="px-md py-sm text-right tabular-nums whitespace-nowrap">
+                            {{ $currentTenant->money($order->total) }}
+                            @if ($order->status === \App\Enums\OrderStatus::Delivered)
+                                <a href="{{ route('orders.receipt', $order) }}" title="{{ __('Descargar comprobante (PDF)') }}" aria-label="{{ __('Descargar comprobante (PDF) de :code', ['code' => $order->code]) }}" class="ml-xs inline-flex align-middle text-primary hover:opacity-80">
+                                    <x-icon name="picture_as_pdf" class="text-[20px]" />
+                                </a>
+                            @endif
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="px-md py-xl text-center text-on-surface-variant">{{ __('No hay pedidos con esos filtros.') }}</td></tr>

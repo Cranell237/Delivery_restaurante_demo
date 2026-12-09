@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\FindRestaurantController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderHistoryController;
+use App\Http\Controllers\OrderReceiptController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StorefrontController;
 use Illuminate\Http\Request;
@@ -49,6 +50,7 @@ Route::middleware(['tenant', 'auth'])->group(function () {
         Route::resource('addresses', AddressController::class)->only(['index', 'store', 'update', 'destroy']);
     });
     Route::get('/orders/{order}', [StorefrontController::class, 'order'])->name('orders.show');
+    Route::get('/orders/{order}/receipt', OrderReceiptController::class)->name('orders.receipt');
 
     /*
     | Panel del restaurante (Fase 6). Las Policies deciden el detalle;

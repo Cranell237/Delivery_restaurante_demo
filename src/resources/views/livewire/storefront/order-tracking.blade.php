@@ -139,6 +139,14 @@
         </div>
     </section>
 
+    {{-- Comprobante PDF (caso práctico U3 T4) --}}
+    @if ($status === OrderStatus::Delivered)
+        <a href="{{ route('orders.receipt', $order) }}" class="w-full min-h-[40px] px-md py-sm rounded-md border border-primary text-primary font-label text-label-lg hover:bg-primary/5 inline-flex items-center justify-center gap-xs">
+            <x-icon name="download" class="text-[20px]" />
+            {{ __('Descargar comprobante (PDF)') }}
+        </a>
+    @endif
+
     {{-- Cancelar (RF-CLI-03, RN-12) --}}
     @if ($order->customer_id === auth()->id() && ! $isFinal)
         <div class="flex flex-col gap-xs text-center">

@@ -105,6 +105,8 @@ Cada restaurante vive en su subdominio: `http://{slug}.localhost:8002` (los nave
 
 Si nadie acepta un pedido en 10 minutos, el scheduler lo rechaza solo y avisa al cliente.
 
+Al entregarse un pedido, la cola genera un **comprobante de venta en PDF** (sin validez tributaria) y se lo envía al cliente por correo; también se descarga desde el seguimiento del pedido y desde el historial del restaurante.
+
 ## API REST
 
 API JSON sin estado con tokens de **Laravel Sanctum** (prefijo `/api`, dominio central `http://localhost:8002`). No usa subdominio: el restaurante se toma del token del usuario. Usa la misma lógica que la web (`PlaceOrder`, `TransitionOrder`, policies), así que valida precios, stock, horario, zonas y permisos igual.
@@ -119,6 +121,7 @@ API JSON sin estado con tokens de **Laravel Sanctum** (prefijo `/api`, dominio c
 | POST | `/api/pedidos` | Crea el pedido → **201** + `Location`. Cabecera opcional `Idempotency-Key` |
 | GET | `/api/pedidos/{id}` | Detalle (de otro cliente → 403, de otro restaurante → 404) |
 | PUT | `/api/pedidos/{id}/estado` | `{status, reason?, prep_minutes?, courier_id?}` según la máquina de estados |
+| GET | `/api/pedidos/{id}/comprobante` | PDF del comprobante (solo pedidos entregados) |
 
 Errores: 401 sin token, 403 sin permiso, 404 fuera de su restaurante, 422 con el detalle de validación o de la regla de negocio (`errors.order`). Ejemplos listos para usar en [`docs/api.http`](docs/api.http) (extensión REST Client de VS Code o Postman).
 
@@ -141,7 +144,7 @@ docker compose down -v                              # reset total (borra la BD)
 
 ## Tests
 
-254 tests de Feature sobre PostgreSQL (`delivery_test`), organizados por área en `src/tests/Feature`: `Tenancy`, `Auth`, `Domain`, `Admin`, `Checkout`, `Orders`, `Customer`, `Api`. Cubren las historias de usuario (HU-01…HU-10), la máquina de estados del pedido, los permisos por rol y el aislamiento entre restaurantes.
+262 tests de Feature sobre PostgreSQL (`delivery_test`), organizados por área en `src/tests/Feature`: `Tenancy`, `Auth`, `Domain`, `Admin`, `Checkout`, `Orders`, `Customer`, `Api`. Cubren las historias de usuario (HU-01…HU-10), la máquina de estados del pedido, los permisos por rol y el aislamiento entre restaurantes.
 
 ## Troubleshooting
 

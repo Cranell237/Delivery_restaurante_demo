@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\OrderStatusController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\OrderReceiptController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -28,4 +29,5 @@ Route::middleware(['auth:sanctum', 'api.tenant'])->name('api.')->group(function 
         ->name('orders.store');
     Route::get('/pedidos/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::put('/pedidos/{order}/estado', OrderStatusController::class)->name('orders.status');
+    Route::get('/pedidos/{order}/comprobante', OrderReceiptController::class)->name('orders.receipt');
 });

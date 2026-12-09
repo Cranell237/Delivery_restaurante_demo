@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Enums\OrderStatus;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -37,6 +38,7 @@ class OrderResource extends JsonResource
             'estimated_at' => $this->estimated_at?->toIso8601String(),
             'cancel_reason' => $this->cancel_reason,
             'created_at' => $this->created_at?->toIso8601String(),
+            'receipt_url' => $this->status === OrderStatus::Delivered ? route('api.orders.receipt', $this->resource) : null,
             'items' => $this->whenLoaded('items', fn () => $this->items->map(fn ($item) => [
                 'product_id' => $item->product_id,
                 'name' => $item->product_name,

@@ -52,6 +52,12 @@ return [
         'max' => 99999,
     ],
 
+    // Comprobante PDF (caso práctico U3 T4): disco privado (storage/app/private),
+    // nunca el público: solo se descarga pasando por la policy del pedido.
+    'receipts' => [
+        'disk' => 'local',
+    ],
+
     // RNF-REN-03: intervalo de refresco (wire:poll) en segundos.
     'polling' => [
         'board_seconds' => (int) env('DELIVERY_BOARD_POLL_SECONDS', 5),

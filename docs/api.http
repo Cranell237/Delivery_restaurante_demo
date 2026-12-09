@@ -73,7 +73,11 @@ Authorization: Bearer {{token}}
   "prep_minutes": 20
 }
 
-### 8. Cerrar sesión (revoca este token)
+### 8. Comprobante PDF de un pedido entregado (también viene en "receipt_url")
+GET {{base}}/pedidos/1/comprobante
+Authorization: Bearer {{token}}
+
+### 9. Cerrar sesión (revoca este token)
 POST {{base}}/logout
 Accept: application/json
 Authorization: Bearer {{token}}

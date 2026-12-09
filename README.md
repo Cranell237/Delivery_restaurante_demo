@@ -105,6 +105,23 @@ Cada restaurante vive en su subdominio: `http://{slug}.localhost:8002` (los nave
 
 Si nadie acepta un pedido en 10 minutos, el scheduler lo rechaza solo y avisa al cliente.
 
+## API REST
+
+API JSON sin estado con tokens de **Laravel Sanctum** (prefijo `/api`, dominio central `http://localhost:8002`). No usa subdominio: el restaurante se toma del token del usuario. Usa la misma lógica que la web (`PlaceOrder`, `TransitionOrder`, policies), así que valida precios, stock, horario, zonas y permisos igual.
+
+| Método | Ruta | Qué hace |
+|---|---|---|
+| POST | `/api/login` | `{restaurant, email, password}` → `{token, token_type: "Bearer", user}` (6 intentos/min) |
+| POST | `/api/logout` | Revoca el token actual |
+| GET | `/api/me` | Usuario y restaurante del token |
+| GET | `/api/productos` | Catálogo que se puede pedir, con modificadores y stock |
+| GET | `/api/pedidos` | Cliente: los suyos · repartidor: asignados · admin/staff: todos. Filtro `?status=` |
+| POST | `/api/pedidos` | Crea el pedido → **201** + `Location`. Cabecera opcional `Idempotency-Key` |
+| GET | `/api/pedidos/{id}` | Detalle (de otro cliente → 403, de otro restaurante → 404) |
+| PUT | `/api/pedidos/{id}/estado` | `{status, reason?, prep_minutes?, courier_id?}` según la máquina de estados |
+
+Errores: 401 sin token, 403 sin permiso, 404 fuera de su restaurante, 422 con el detalle de validación o de la regla de negocio (`errors.order`). Ejemplos listos para usar en [`docs/api.http`](docs/api.http) (extensión REST Client de VS Code o Postman).
+
 ## Comandos útiles
 
 ```bash
@@ -124,7 +141,7 @@ docker compose down -v                              # reset total (borra la BD)
 
 ## Tests
 
-225 tests de Feature sobre PostgreSQL (`delivery_test`), organizados por área en `src/tests/Feature`: `Tenancy`, `Auth`, `Domain`, `Admin`, `Checkout`, `Orders`, `Customer`. Cubren las historias de usuario (HU-01…HU-10), la máquina de estados del pedido, los permisos por rol y el aislamiento entre restaurantes.
+254 tests de Feature sobre PostgreSQL (`delivery_test`), organizados por área en `src/tests/Feature`: `Tenancy`, `Auth`, `Domain`, `Admin`, `Checkout`, `Orders`, `Customer`, `Api`. Cubren las historias de usuario (HU-01…HU-10), la máquina de estados del pedido, los permisos por rol y el aislamiento entre restaurantes.
 
 ## Troubleshooting
 

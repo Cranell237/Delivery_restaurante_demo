@@ -1,0 +1,79 @@
+### API REST de Delivery Demo (Sanctum, sin estado)
+### Se puede ejecutar con la extensión "REST Client" de VS Code o copiar a Postman.
+### El restaurante sale del token: las URLs van al dominio central (localhost:8002).
+
+@base = http://localhost:8002/api
+
+### 1. Login del cliente → copiar "token" de la respuesta en @token
+POST {{base}}/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "restaurant": "pizzeria",
+  "email": "cliente@pizzeria.test",
+  "password": "password",
+  "device_name": "postman"
+}
+
+###
+@token = PEGAR_AQUI_EL_TOKEN
+
+### 2. Usuario y restaurante del token
+GET {{base}}/me
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### 3. Catálogo que se puede pedir (con modificadores y stock)
+GET {{base}}/productos
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### 4. Crear pedido → 201 Created + cabecera Location
+### Los precios los calcula el servidor; Idempotency-Key evita duplicados al reintentar.
+### address_id: una dirección del cliente (ver /addresses en la web). Para retiro: "type": "pickup" sin address_id.
+POST {{base}}/pedidos
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{token}}
+Idempotency-Key: pedido-demo-001
+
+{
+  "type": "delivery",
+  "payment_method": "cash",
+  "address_id": 1,
+  "phone": "0990000000",
+  "cash_tendered": "30",
+  "items": [
+    { "product_id": 1, "quantity": 2, "option_ids": [2], "notes": "bien cocida" },
+    { "product_id": 11, "quantity": 1 }
+  ]
+}
+
+### 5. Mis pedidos (cliente: los suyos · repartidor: asignados · admin/staff: todos). Filtro ?status=
+GET {{base}}/pedidos?status=pending
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### 6. Detalle de un pedido
+GET {{base}}/pedidos/1
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### 7. Cambiar estado (login como staff@pizzeria.test para aceptar)
+### status: accepted | preparing | ready | on_the_way | delivered | rejected | cancelled | failed
+### accepted pide prep_minutes; rejected/failed piden reason; on_the_way puede llevar courier_id.
+PUT {{base}}/pedidos/1/estado
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "accepted",
+  "prep_minutes": 20
+}
+
+### 8. Cerrar sesión (revoca este token)
+POST {{base}}/logout
+Accept: application/json
+Authorization: Bearer {{token}}

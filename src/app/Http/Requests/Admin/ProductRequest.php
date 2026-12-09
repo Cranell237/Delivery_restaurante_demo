@@ -22,7 +22,11 @@ class ProductRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['is_available' => $this->boolean('is_available')]);
+        $this->merge([
+            'is_available' => $this->boolean('is_available'),
+            // Vacío = sin control de stock.
+            'stock' => $this->filled('stock') ? $this->input('stock') : null,
+        ]);
     }
 
     public function rules(): array
@@ -39,6 +43,7 @@ class ProductRequest extends FormRequest
             'image' => ['nullable', 'image', 'mimes:'.implode(',', $uploads['mimes']), 'max:'.$uploads['max_kb']],
             'remove_image' => ['nullable', 'boolean'],
             'is_available' => ['boolean'],
+            'stock' => ['nullable', 'integer', 'min:0', 'max:'.config('delivery.stock.max')],
             'position' => ['nullable', 'integer', 'min:0', 'max:999'],
         ];
     }
@@ -48,6 +53,7 @@ class ProductRequest extends FormRequest
         return [
             'category_id' => __('categoría'),
             'price' => __('precio'),
+            'stock' => __('stock'),
             'image' => __('imagen'),
         ];
     }

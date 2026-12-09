@@ -25,6 +25,7 @@ class ProductFactory extends Factory
             'price' => fake()->randomFloat(2, 2, 25),
             'image_path' => null,
             'is_available' => true,
+            'stock' => null,
             'position' => fake()->numberBetween(0, 20),
         ];
     }
@@ -40,5 +41,13 @@ class ProductFactory extends Factory
     public function unavailable(): static
     {
         return $this->state(fn () => ['is_available' => false]);
+    }
+
+    /**
+     * Con control de existencias.
+     */
+    public function withStock(int $units): static
+    {
+        return $this->state(fn () => ['stock' => $units]);
     }
 }

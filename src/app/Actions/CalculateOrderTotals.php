@@ -28,9 +28,17 @@ class CalculateOrderTotals
             ->get()
             ->keyBy('id');
 
+        // Inventario: lo pedido de cada producto, sumando todas sus líneas
+        // (la misma pizza puede venir dos veces con distintos extras).
+        $requested = [];
+        foreach ($cartLines as $line) {
+            $requested[$line['product_id']] = ($requested[$line['product_id']] ?? 0) + (int) $line['quantity'];
+        }
+
         $lines = [];
         foreach ($cartLines as $key => $line) {
-            $lines[] = $this->priceLine((string) $key, $line, $products->get($line['product_id']));
+            $product = $products->get($line['product_id']);
+            $lines[] = $this->priceLine((string) $key, $line, $product, $requested[$line['product_id']] ?? 0);
         }
 
         // RN-23: subtotal = Σ total de línea (solo líneas válidas).
@@ -49,7 +57,7 @@ class CalculateOrderTotals
     /**
      * @param  array{product_id: int, option_ids: list<int>, quantity: int, notes: ?string}  $line
      */
-    private function priceLine(string $key, array $line, ?Product $product): PricedLine
+    private function priceLine(string $key, array $line, ?Product $product, int $requested): PricedLine
     {
         $quantity = (int) $line['quantity'];
 
@@ -59,7 +67,7 @@ class CalculateOrderTotals
                 __(':name ya no está disponible', ['name' => $product?->name ?? __('Un producto')]));
         }
 
-        $problem = $this->modifierProblem($product, $line['option_ids']);
+        $problem = $this->stockProblem($product, $requested) ?? $this->modifierProblem($product, $line['option_ids']);
 
         // RN-03: cantidad entre 1 y 50.
         if ($quantity < config('delivery.orders.min_quantity') || $quantity > config('delivery.orders.max_quantity')) {
@@ -76,6 +84,20 @@ class CalculateOrderTotals
         $lineTotal = bcmul($unitPrice, (string) $quantity, 2);
 
         return new PricedLine($key, $product, $product->name, $options->all(), $unitPrice, $quantity, $lineTotal, $line['notes'], $problem);
+    }
+
+    /**
+     * Inventario: ¿alcanzan las existencias para lo pedido? (null = sin control de stock).
+     */
+    public function stockProblem(Product $product, int $requested): ?string
+    {
+        if (! $product->tracksStock() || $requested <= $product->stock) {
+            return null;
+        }
+
+        return $product->stock <= 0
+            ? __(':name se agotó', ['name' => $product->name])
+            : trans_choice('Solo queda :n unidad de :name|Solo quedan :n unidades de :name', $product->stock, ['n' => $product->stock, 'name' => $product->name]);
     }
 
     /**

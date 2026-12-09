@@ -62,6 +62,16 @@
                 </label>
             </div>
 
+            <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-lg text-on-surface">{{ __('Stock') }}</span>
+                <input name="stock" type="number" min="0" max="{{ config('delivery.stock.max') }}" step="1" value="{{ old('stock', $product->stock) }}"
+                       placeholder="{{ __('Sin control de stock') }}"
+                       @if ($errors->has('stock')) aria-invalid="true" @endif
+                       class="{{ $input }} tabular-nums sm:w-56 {{ $errors->has('stock') ? $bad : $ok }}">
+                <span class="font-body text-body-md text-on-surface-variant">{{ __('Unidades disponibles. Se descuentan con cada pedido y vuelven si el pedido se rechaza o se cancela. Déjalo vacío para vender sin límite.') }}</span>
+                <x-input-error :messages="$errors->get('stock')" />
+            </label>
+
             <div class="flex items-center justify-between gap-md">
                 <input type="hidden" name="is_available" value="0">
                 <x-checkbox name="is_available" value="1" :checked="old('is_available', $product->is_available)" :label="__('Disponible (si lo desmarcas aparece como agotado)')" />

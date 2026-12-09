@@ -114,6 +114,11 @@
                                             @unless ($product->is_available)
                                                 <x-badge tone="danger">{{ __('Agotado') }}</x-badge>
                                             @endunless
+                                            @if ($product->tracksStock())
+                                                <x-badge :tone="$product->stock === 0 ? 'danger' : ($product->isLowStock() ? 'warning' : 'info')" class="whitespace-nowrap tabular-nums">
+                                                    {{ $product->stock === 0 ? __('Sin stock') : __('Stock: :n', ['n' => $product->stock]) }}
+                                                </x-badge>
+                                            @endif
                                         </div>
                                     </td>
                                     <td class="px-md py-sm text-right tabular-nums whitespace-nowrap font-body text-body-md">{{ $currentTenant->money($product->price) }}</td>

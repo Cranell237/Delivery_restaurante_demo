@@ -67,7 +67,12 @@ class ProductModal extends Component
 
     public function increment(): void
     {
-        $this->quantity = min(config('delivery.orders.max_quantity'), $this->quantity + 1);
+        $max = config('delivery.orders.max_quantity');
+        if ($this->product?->tracksStock()) {
+            $max = min($max, max(1, $this->product->stock));
+        }
+
+        $this->quantity = min($max, $this->quantity + 1);
     }
 
     public function decrement(): void
@@ -98,7 +103,10 @@ class ProductModal extends Component
 
         $optionIds = $this->selectedOptionIds();
 
-        if ($problem = $calculator->modifierProblem($product, $optionIds)) {
+        // Inventario: lo que ya está en el carrito + lo que se agrega ahora.
+        $inCart = collect($cart->lines())->where('product_id', $product->id)->sum('quantity');
+
+        if ($problem = $calculator->stockProblem($product, $inCart + $this->quantity) ?? $calculator->modifierProblem($product, $optionIds)) {
             $this->addError('choices', $problem);
 
             return;

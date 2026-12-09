@@ -46,6 +46,12 @@ return [
         'default_prep_minutes' => 20,
     ],
 
+    // Inventario (caso práctico U3 T4): con N unidades o menos la tienda muestra "¡Últimas N!".
+    'stock' => [
+        'low_threshold' => 5,
+        'max' => 99999,
+    ],
+
     // RNF-REN-03: intervalo de refresco (wire:poll) en segundos.
     'polling' => [
         'board_seconds' => (int) env('DELIVERY_BOARD_POLL_SECONDS', 5),

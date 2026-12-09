@@ -13,7 +13,7 @@ Plataforma SaaS de **pedidos en línea para restaurantes** (entrega a domicilio 
 | **Cliente** | Ver el menú (abierto/cerrado según horario), armar el carrito con extras y notas, pagar en efectivo (con vuelto) o con tarjeta simulada, seguir el pedido en vivo, ver "Mis pedidos", cancelar mientras está pendiente, guardar direcciones |
 | **Operador** (staff) | Tablero de pedidos en tiempo real (aceptar con minutos de preparación, rechazar con motivo, avanzar estados, asignar repartidor), historial con filtros, campana de pedidos nuevos, pausar la tienda |
 | **Repartidor** | "Mis entregas" en el celular: dirección, llamar, abrir en mapa, cuánto cobrar, salir a entregar, entregado / no se pudo entregar |
-| **Administrador** | Todo lo del operador + dashboard (ventas, ticket promedio, top de productos, ventas por día), menú con categorías, productos, fotos y modificadores, horarios, zonas de reparto, pagos aceptados y usuarios del personal |
+| **Administrador** | Todo lo del operador + dashboard (ventas, ticket promedio, top de productos, ventas por día), menú con categorías, productos, fotos, modificadores y **stock** (se descuenta con cada pedido y vuelve si se rechaza o cancela), horarios, zonas de reparto, pagos aceptados y usuarios del personal |
 | **Sistema** | Correos al cliente en cada etapa (por cola), aviso al personal de cada pedido nuevo, rechazo automático de pedidos que nadie acepta en 10 minutos (scheduler) |
 
 ## Stack

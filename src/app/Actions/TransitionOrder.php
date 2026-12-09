@@ -9,6 +9,7 @@ use App\Enums\PaymentStatus;
 use App\Events\OrderStatusChanged;
 use App\Exceptions\InvalidOrderTransition;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -69,6 +70,7 @@ class TransitionOrder
             $locked->save();
 
             $this->updatePayment($locked, $to);
+            $this->restoreStock($locked, $to);
 
             $locked->statusHistory()->create([
                 'user_id' => $by?->id,
@@ -126,6 +128,24 @@ class TransitionOrder
 
         if (in_array($to, [OrderStatus::Rejected, OrderStatus::Cancelled], true) && $payment->status === PaymentStatus::Paid) {
             $payment->update(['status' => PaymentStatus::Refunded]);
+        }
+    }
+
+    /**
+     * Inventario: al rechazar o cancelar, la comida no se preparó y las unidades
+     * vuelven al stock. Al fallar la entrega no (el pedido ya se preparó).
+     */
+    private function restoreStock(Order $order, OrderStatus $to): void
+    {
+        if (! in_array($to, [OrderStatus::Rejected, OrderStatus::Cancelled], true)) {
+            return;
+        }
+
+        foreach ($order->items()->get(['product_id', 'quantity'])->groupBy('product_id') as $productId => $items) {
+            Product::withTrashed()
+                ->whereKey($productId)
+                ->whereNotNull('stock')
+                ->increment('stock', $items->sum('quantity'));
         }
     }
 }

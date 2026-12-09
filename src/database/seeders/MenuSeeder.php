@@ -65,6 +65,15 @@ class MenuSeeder extends Seeder
         ],
     ];
 
+    /**
+     * Inventario demo (caso práctico U3 T4): producto => unidades. El resto, sin control
+     * de stock. Solo se fija si el producto aún no lleva stock (no pisa lo que cambió el admin).
+     */
+    private const STOCK = [
+        'pizzeria' => ['Tiramisú' => 12, 'Brownie con helado' => 4],
+        'sushi' => ['Gyozas' => 15, 'Ramune' => 3],
+    ];
+
     public function run(): void
     {
         $tenancy = app(TenantManager::class);
@@ -93,6 +102,10 @@ class MenuSeeder extends Seeder
             }
 
             $this->seedModifiers($tenant);
+
+            foreach (self::STOCK[$tenant->slug] ?? [] as $name => $units) {
+                Product::where('name', $name)->whereNull('stock')->update(['stock' => $units]);
+            }
         }
 
         $tenancy->forget();

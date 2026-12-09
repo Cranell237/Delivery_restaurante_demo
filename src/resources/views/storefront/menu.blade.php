@@ -97,11 +97,11 @@
                                 <article x-show="!q || @js(mb_strtolower($product->name)).includes(q.toLowerCase())"
                                     @class([
                                         'border border-outline-variant rounded-lg overflow-hidden flex flex-col h-full',
-                                        'bg-surface-container-lowest shadow-sm' => $product->is_available,
-                                        'bg-surface-container-low' => ! $product->is_available,
+                                        'bg-surface-container-lowest shadow-sm' => ! $product->isSoldOut(),
+                                        'bg-surface-container-low' => $product->isSoldOut(),
                                     ])>
                                     @if ($product->imageUrl())
-                                        <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" loading="lazy" @class(['w-full h-40 object-cover', 'grayscale opacity-60' => ! $product->is_available])>
+                                        <img src="{{ $product->imageUrl() }}" alt="{{ $product->name }}" loading="lazy" @class(['w-full h-40 object-cover', 'grayscale opacity-60' => $product->isSoldOut()])>
                                     @else
                                         <div class="w-full h-24 bg-surface-container flex items-center justify-center text-on-surface-variant"><x-icon name="restaurant" class="text-[32px]" /></div>
                                     @endif
@@ -109,9 +109,11 @@
                                         <div>
                                             <div class="flex items-start justify-between gap-sm">
                                                 <h3 class="font-title text-title-md text-on-surface">{{ $product->name }}</h3>
-                                                @unless ($product->is_available)
+                                                @if ($product->isSoldOut())
                                                     <x-badge tone="danger" class="shrink-0">{{ __('Agotado') }}</x-badge>
-                                                @endunless
+                                                @elseif ($product->isLowStock())
+                                                    <x-badge tone="warning" class="shrink-0 whitespace-nowrap">{{ trans_choice('¡Última unidad!|¡Últimas :n!', $product->stock, ['n' => $product->stock]) }}</x-badge>
+                                                @endif
                                             </div>
                                             @if ($product->description)
                                                 <p class="font-body text-body-md text-on-surface-variant line-clamp-2 mt-xs">{{ $product->description }}</p>
@@ -122,13 +124,13 @@
                                                 @if ($product->modifier_groups_count)<span class="font-body text-body-sm text-on-surface-variant">{{ __('desde') }}</span>@endif
                                                 {{ $tenant->money($product->price) }}
                                             </span>
-                                            @if ($product->is_available)
+                                            @unless ($product->isSoldOut())
                                                 <button type="button" @click="$dispatch('open-product', { productId: {{ $product->id }} })"
                                                         aria-label="{{ __('Agregar :name', ['name' => $product->name]) }}"
                                                         class="w-9 h-9 rounded-md bg-primary text-on-primary flex items-center justify-center hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange">
                                                     <x-icon name="add" class="text-[20px]" />
                                                 </button>
-                                            @endif
+                                            @endunless
                                         </div>
                                     </div>
                                 </article>

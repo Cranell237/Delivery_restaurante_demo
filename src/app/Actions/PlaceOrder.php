@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Cart\PricedLine;
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
 use App\Enums\PaymentMethod;
@@ -9,6 +10,7 @@ use App\Enums\PaymentStatus;
 use App\Events\OrderPlaced;
 use App\Models\Address;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Tenancy\TenantManager;
@@ -123,6 +125,9 @@ class PlaceOrder
                 $this->fail(__('El monto con el que pagas debe ser mayor o igual al total (:total).', ['total' => $tenant->money($totals->total)]));
             }
 
+            // Inventario: descuenta las existencias antes de cobrar y de crear nada.
+            $this->reserveStock($totals->lines);
+
             // RN-31: la tarjeta se "cobra" ANTES de crear nada; si se rechaza no hay pedido.
             $cardLast4 = $method === PaymentMethod::Card ? $this->chargeCard((string) ($data['card_number'] ?? '')) : null;
 
@@ -189,6 +194,37 @@ class PlaceOrder
 
             return $order;
         });
+    }
+
+    /**
+     * Inventario (caso práctico U3 T4): descuento atómico por producto.
+     *
+     * UPDATE products SET stock = stock - q WHERE id = ? AND stock >= q
+     * Si otro pedido se llevó las últimas unidades, la fila no se actualiza y
+     * todo el pedido se revierte (rollback de la transacción).
+     *
+     * @param  list<PricedLine>  $lines
+     */
+    private function reserveStock(array $lines): void
+    {
+        $requested = [];
+        $names = [];
+        foreach ($lines as $line) {
+            if ($line->product->tracksStock()) {
+                $requested[$line->product->id] = ($requested[$line->product->id] ?? 0) + $line->quantity;
+                $names[$line->product->id] = $line->name;
+            }
+        }
+
+        foreach ($requested as $productId => $quantity) {
+            $updated = Product::whereKey($productId)
+                ->where('stock', '>=', $quantity)
+                ->decrement('stock', $quantity);
+
+            if ($updated === 0) {
+                $this->fail(__('No hay stock suficiente de :name', ['name' => $names[$productId]]));
+            }
+        }
     }
 
     /**

@@ -21,9 +21,21 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
+            /**
+             * Slug del restaurante (su subdominio).
+             *
+             * @example pizzeria
+             */
             'restaurant' => ['required', 'string', 'max:63'],
+            /** @example cliente@pizzeria.test */
             'email' => ['required', 'string', 'email', 'max:255'],
+            /** @example password */
             'password' => ['required', 'string', 'max:255'],
+            /**
+             * Nombre del dispositivo, para identificar el token.
+             *
+             * @example postman
+             */
             'device_name' => ['nullable', 'string', 'max:100'],
         ];
     }

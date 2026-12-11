@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Tenancy\DatabaseTenantContext;
 use App\Tenancy\TenantManager;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,5 +28,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Valor por defecto; ResolveTenant lo reemplaza en cada request web.
         View::share('currentTenant', null);
+
+        // Documentación Swagger/OpenAPI (Scramble, /docs/api): solo en desarrollo y tests.
+        // En producción responde 403 (no expone la estructura de la API).
+        Gate::define('viewApiDocs', fn (?User $user = null) => app()->environment('local', 'testing'));
     }
 }

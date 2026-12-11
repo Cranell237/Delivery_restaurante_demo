@@ -8,6 +8,7 @@ use App\Http\Resources\UserResource;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Tenancy\TenantManager;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -16,10 +17,16 @@ use Illuminate\Validation\ValidationException;
 /**
  * Autenticación sin estado con tokens de Sanctum (caso práctico U3 T4).
  */
+#[Group('Autenticación', 'Obtener, consultar y revocar el token Bearer.', weight: 1)]
 class AuthController extends Controller
 {
     /**
-     * POST /api/login → token "Bearer" ligado al usuario (y por tanto a su restaurante).
+     * Iniciar sesión (obtener token).
+     *
+     * Envía el `restaurant` (slug del subdominio, p. ej. `pizzeria`), `email` y `password`.
+     * Devuelve un token Bearer ligado al usuario y, por tanto, a su restaurante.
+     * Credenciales incorrectas → 422 (mismo mensaje, no revela qué cuentas existen).
+     * Máximo 6 intentos por minuto.
      */
     public function login(LoginRequest $request, TenantManager $tenancy): JsonResponse
     {
@@ -51,7 +58,9 @@ class AuthController extends Controller
     }
 
     /**
-     * POST /api/logout → revoca solo el token con el que se llamó.
+     * Cerrar sesión.
+     *
+     * Revoca solo el token con el que se hace la llamada; otros dispositivos siguen activos.
      */
     public function logout(Request $request): JsonResponse
     {
@@ -60,6 +69,11 @@ class AuthController extends Controller
         return response()->json(['message' => __('Sesión cerrada.')]);
     }
 
+    /**
+     * Usuario actual.
+     *
+     * Datos del usuario dueño del token, su rol y su restaurante.
+     */
     public function me(Request $request): UserResource
     {
         return new UserResource($request->user());

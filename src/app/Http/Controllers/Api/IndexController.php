@@ -3,14 +3,21 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 
 /**
  * GET /api → índice público de la API: qué es, cómo autenticarse y qué
  * endpoints hay. Así abrir /api en el navegador no da 404.
  */
+#[Group('Índice', weight: 0)]
 class IndexController extends Controller
 {
+    /**
+     * Índice de la API.
+     *
+     * Público. Lista los endpoints y cómo autenticarse.
+     */
     public function __invoke(): JsonResponse
     {
         return response()->json([
@@ -32,6 +39,8 @@ class IndexController extends Controller
                 ['method' => 'PUT', 'path' => '/api/pedidos/{id}/estado', 'auth' => true, 'description' => __('Cambiar el estado')],
                 ['method' => 'GET', 'path' => '/api/pedidos/{id}/comprobante', 'auth' => true, 'description' => __('PDF del comprobante')],
             ],
+            // Swagger/OpenAPI interactivo (Scramble). Solo existe en desarrollo.
+            'docs' => app()->environment('local') ? url('/docs/api') : null,
             'examples' => 'docs/api.http',
         ], options: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     }

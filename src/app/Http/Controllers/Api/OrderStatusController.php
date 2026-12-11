@@ -11,6 +11,8 @@ use App\Http\Requests\Api\UpdateOrderStatusRequest;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
 use App\Models\User;
+use Dedoc\Scramble\Attributes\Group;
+use Dedoc\Scramble\Attributes\PathParameter;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -18,8 +20,21 @@ use Illuminate\Validation\ValidationException;
  * con TransitionOrder, igual que el tablero. Una transición imposible → 422,
  * un rol que no puede hacerla → 403.
  */
+#[Group('Pedidos', weight: 3)]
 class OrderStatusController extends Controller
 {
+    /**
+     * Cambiar el estado de un pedido.
+     *
+     * Usa la misma máquina de estados que el tablero. Quién puede hacer cada cambio:
+     * admin/staff aceptan (`prep_minutes` 5–120), rechazan, preparan, marcan listo y
+     * despachan; el repartidor marca entregado o fallido; el cliente cancela mientras
+     * está pendiente. Rechazar, fallar o cancelar un pedido ya aceptado exige `reason`.
+     * Para pasar a `on_the_way` hace falta repartidor: envía `courier_id` en la misma llamada.
+     *
+     * Transición imposible → 422; rol sin permiso → 403.
+     */
+    #[PathParameter('order', 'ID del pedido.', example: 1)]
     public function __invoke(UpdateOrderStatusRequest $request, Order $order, TransitionOrder $transition, AssignCourier $assign): OrderResource
     {
         $by = $request->user();

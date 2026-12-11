@@ -131,6 +131,16 @@ API JSON sin estado con tokens de **Laravel Sanctum** (prefijo `/api`, dominio c
 
 Errores: 401 sin token, 403 sin permiso, 404 fuera de su restaurante, 422 con el detalle de validación o de la regla de negocio (`errors.order`). Ejemplos listos para usar en [`docs/api.http`](docs/api.http) (extensión REST Client de VS Code o Postman).
 
+### Documentación interactiva (Swagger / OpenAPI)
+
+**http://localhost:8002/docs/api** — generada automáticamente por [Scramble](https://scramble.dedoc.co) a partir del código (rutas, Form Requests y API Resources), así que siempre coincide con la API real. Muestra cada endpoint con sus campos, ejemplos y respuestas, y permite probarlo desde el navegador:
+
+1. Abre **Autenticación → Iniciar sesión** y pulsa **Send API Request** (ya trae `cliente@pizzeria.test`).
+2. Copia el `token` de la respuesta.
+3. En cualquier otro endpoint pégalo en **Auth → Token** (queda guardado) y envía.
+
+El documento OpenAPI en JSON está en `/docs/api.json` (se importa en Postman o Insomnia), o se exporta con `php artisan scramble:export`. Solo está disponible en desarrollo (`APP_ENV=local`): en producción responde 403.
+
 ## Comandos útiles
 
 ```bash
@@ -150,7 +160,7 @@ docker compose down -v                              # reset total (borra la BD)
 
 ## Tests
 
-268 tests de Feature sobre PostgreSQL (`delivery_test`), organizados por área en `src/tests/Feature`: `Tenancy`, `Auth`, `Domain`, `Admin`, `Checkout`, `Orders`, `Customer`, `Api`. Cubren las historias de usuario (HU-01…HU-10), la máquina de estados del pedido, los permisos por rol y el aislamiento entre restaurantes.
+271 tests de Feature sobre PostgreSQL (`delivery_test`), organizados por área en `src/tests/Feature`: `Tenancy`, `Auth`, `Domain`, `Admin`, `Checkout`, `Orders`, `Customer`, `Api`. Cubren las historias de usuario (HU-01…HU-10), la máquina de estados del pedido, los permisos por rol y el aislamiento entre restaurantes.
 
 ## Troubleshooting
 

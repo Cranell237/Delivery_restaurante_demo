@@ -1,7 +1,8 @@
 {{-- Swagger UI en /docs/api. El documento OpenAPI ($spec) lo genera Scramble desde el código. --}}
 @php($ui = $config->renderer())
 <!DOCTYPE html>
-<html lang="es">
+{{-- dark-mode: tema oscuro que trae el propio Swagger UI --}}
+<html lang="es" class="dark-mode">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

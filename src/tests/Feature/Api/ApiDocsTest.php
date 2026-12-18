@@ -38,6 +38,7 @@ class ApiDocsTest extends TestCase
             ->assertOk()
             ->assertSee('Delivery Demo · API')
             ->assertSee('SwaggerUIBundle')
+            ->assertSee('class="dark-mode"', false)
             ->assertDontSee('stoplight');
     }
 

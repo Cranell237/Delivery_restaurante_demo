@@ -1,6 +1,42 @@
+# Lista de lo que NO entra al contexto de build (ni, por tanto, a la imagen).
+
+# Secretos
+**/.env
+**/.env.*
+**/auth.json
+**/*.key
+
+# Control de versiones, documentación y herramientas
 .git
+.gitattributes
+**/.gitignore
+**/.editorconfig
+**/*.md
+**/*.docx
+**/*.pdf
+**/*.zip
+**/*.log
 docs
+stitch
+informe
+scripts
+.claude
+.vscode
+.idea
+compose*.yaml
+**/Dockerfile*
+usuarios_y_flujo.txt
+
+# Se generan dentro de la imagen
 src/vendor
 src/node_modules
-src/.env
-src/storage/logs
+src/public/build
+src/public/hot
+src/public/storage
+src/bootstrap/cache/*
+
+# Datos locales y pruebas
+src/storage
+src/tests
+src/phpunit.xml
+src/.phpunit*

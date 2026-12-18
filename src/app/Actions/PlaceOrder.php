@@ -8,6 +8,7 @@ use App\Enums\OrderType;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Events\OrderPlaced;
+use App\Menu\MenuCache;
 use App\Models\Address;
 use App\Models\Order;
 use App\Models\Product;
@@ -224,6 +225,10 @@ class PlaceOrder
             if ($updated === 0) {
                 $this->fail(__('No hay stock suficiente de :name', ['name' => $names[$productId]]));
             }
+        }
+
+        if ($requested !== []) {
+            MenuCache::forget($this->tenancy->id());
         }
     }
 

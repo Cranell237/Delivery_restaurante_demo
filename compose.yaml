@@ -1,0 +1,165 @@
+# ---------------------------------------------------------------------------
+# Delivery Demo · despliegue endurecido
+#
+#   cp .env.example .env
+#   docker compose up -d --build
+#
+# Desarrollo con recarga en caliente: docker compose -f compose.dev.yaml up -d
+# ---------------------------------------------------------------------------
+name: delivery-prod
+
+# Restricciones comunes a todos los contenedores.
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true                        # sistema de archivos de solo lectura
+  cap_drop: [ALL]                        # sin capacidades del kernel
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+# Base de la aplicación: la misma imagen para migrate, app, worker y scheduler.
+x-laravel: &laravel
+  <<: *hardening
+  image: delivery-app:prod
+  init: true                             # recoge procesos huérfanos y reenvía señales
+  env_file: [.env]
+  environment:
+    POSTGRES_ADMIN_PASSWORD: ""          # la app no necesita (ni ve) la clave del superusuario
+  tmpfs:                                 # lo único escribible, además de los volúmenes
+    - /tmp:uid=10001,gid=10001,mode=0700
+    - /app/storage:uid=10001,gid=10001,mode=0750
+    - /app/bootstrap/cache:uid=10001,gid=10001,mode=0750
+  volumes:
+    - uploads:/app/storage/app
+    - app_key:/run/app-key:ro
+  networks: [backend]
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    migrate: { condition: service_completed_successfully }
+
+services:
+  # --- Tarea única: genera APP_KEY, migra y carga los datos demo; luego termina ---
+  migrate:
+    <<: *laravel
+    build:
+      context: .
+      target: runtime
+    restart: "no"
+    environment:
+      POSTGRES_ADMIN_PASSWORD: ""
+      APP_KEY_WRITER: "true"
+    command: ["sh", "-c", "php artisan migrate --force && php artisan delivery:demo"]
+    volumes:
+      - uploads:/app/storage/app
+      - app_key:/run/app-key
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  # --- API REST y web: ÚNICO servicio con un puerto en el host ---
+  app:
+    <<: *laravel
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    networks: [frontend, backend]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    mem_limit: 512m
+    pids_limit: 200
+
+  # --- Cola en Redis: correos, avisos y comprobantes PDF ---
+  worker:
+    <<: *laravel
+    command: ["php", "artisan", "queue:work", "redis", "--tries=3", "--backoff=10", "--max-time=3600"]
+    stop_grace_period: 60s               # deja terminar el trabajo en curso
+    mem_limit: 384m
+    pids_limit: 50
+
+  # --- Cada minuto: rechaza pedidos que nadie atendió ---
+  scheduler:
+    <<: *laravel
+    command: ["php", "artisan", "schedule:work"]
+    mem_limit: 256m
+    pids_limit: 50
+
+  db:
+    <<: *hardening
+    build: ./docker/db/prod
+    image: delivery-db:prod
+    user: postgres
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:?Falta .env - copia .env.example a .env}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Falta POSTGRES_ADMIN_PASSWORD en .env}
+      APP_DB_USER: ${DB_USERNAME:?Falta DB_USERNAME en .env}
+      APP_DB_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
+    expose: ["5432"]                     # solo red interna: sin "ports"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    tmpfs:
+      - /tmp
+      - /var/run/postgresql:uid=70,gid=70,mode=0775
+    networks: [backend]
+    healthcheck:
+      # -h 127.0.0.1: no da por sano al servidor temporal de la inicialización
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$APP_DB_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    stop_grace_period: 60s
+    shm_size: 128m
+    mem_limit: 512m
+    pids_limit: 200
+
+  redis:
+    <<: *hardening
+    image: redis:7-alpine
+    user: redis
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Falta REDIS_PASSWORD en .env}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}   # para que redis-cli se autentique solo
+    # AOF: las colas sobreviven a un reinicio. volatile-lru: si falta memoria solo
+    # descarta claves con caducidad (caché), nunca trabajos en cola.
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes --maxmemory 128mb --maxmemory-policy volatile-lru"]
+    expose: ["6379"]                     # solo red interna: sin "ports"
+    volumes:
+      - redisdata:/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    mem_limit: 192m
+    pids_limit: 50
+
+  # --- Servidor SMTP de prueba, sin puertos en el host ---
+  mailpit:
+    <<: *hardening
+    image: axllent/mailpit:latest
+    user: "10001:10001"
+    expose: ["1025", "8025"]
+    tmpfs: [/tmp]
+    networks: [backend]
+    mem_limit: 128m
+    pids_limit: 50
+
+networks:
+  frontend:
+    driver: bridge                       # solo "app": salida hacia el host
+  backend:
+    driver: bridge
+    internal: true                       # privada: sin salida a Internet ni al host
+
+volumes:
+  pgdata:                                # restaurantes, pedidos, ítems…
+  redisdata:                             # colas, sesiones y caché
+  uploads:                               # imágenes y comprobantes PDF
+  app_key:                               # APP_KEY generada (si no se fijó en .env)

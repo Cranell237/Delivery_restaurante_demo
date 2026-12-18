@@ -121,7 +121,7 @@
                                         </div>
                                         <div class="flex items-center justify-between pt-xs">
                                             <span class="font-title text-title-md text-on-surface tabular-nums">
-                                                @if ($product->modifier_groups_count)<span class="font-body text-body-sm text-on-surface-variant">{{ __('desde') }}</span>@endif
+                                                @if ($product->modifierGroups->isNotEmpty())<span class="font-body text-body-sm text-on-surface-variant">{{ __('desde') }}</span>@endif
                                                 {{ $tenant->money($product->price) }}
                                             </span>
                                             @unless ($product->isSoldOut())

@@ -44,4 +44,12 @@ class ApiDocsTest extends TestCase
         $this->get($this->central('/docs/api'))->assertForbidden();
         $this->getJson($this->central('/docs/api.json'))->assertForbidden();
     }
+
+    public function test_docs_can_be_enabled_on_purpose_in_production(): void
+    {
+        $this->app['env'] = 'production';
+        config(['delivery.api_docs' => true]);
+
+        $this->getJson($this->central('/docs/api.json'))->assertOk();
+    }
 }

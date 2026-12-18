@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Menu\MenuCache;
 use App\Models\Category;
 use App\Models\Order;
 use App\Tenancy\TenantManager;
@@ -15,7 +16,7 @@ use Illuminate\View\View;
  */
 class StorefrontController extends Controller
 {
-    public function __construct(private TenantManager $tenancy) {}
+    public function __construct(private TenantManager $tenancy, private MenuCache $menu) {}
 
     /**
      * RF-CAT-01: menú agrupado por categoría, solo lo activo; los agotados se
@@ -25,9 +26,7 @@ class StorefrontController extends Controller
     {
         $tenant = $this->tenancy->tenant();
 
-        $categories = Category::active()->ordered()
-            ->with(['products' => fn ($q) => $q->withCount('modifierGroups')])
-            ->get()
+        $categories = $this->menu->categories()
             ->filter(fn (Category $c) => $c->products->isNotEmpty());
 
         $zones = $tenant->deliveryZones()->where('is_active', true)->get();

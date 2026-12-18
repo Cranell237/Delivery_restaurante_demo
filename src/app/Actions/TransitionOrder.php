@@ -8,6 +8,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Events\OrderStatusChanged;
 use App\Exceptions\InvalidOrderTransition;
+use App\Menu\MenuCache;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
@@ -147,5 +148,7 @@ class TransitionOrder
                 ->whereNotNull('stock')
                 ->increment('stock', $items->sum('quantity'));
         }
+
+        MenuCache::forget($order->tenant_id);
     }
 }

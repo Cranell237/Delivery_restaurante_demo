@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ProductResource;
+use App\Menu\MenuCache;
+use App\Models\Category;
 use App\Models\Product;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -22,15 +24,12 @@ class ProductController extends Controller
      * activa, ordenados como en el menú. Incluye sus grupos de opciones (tamaño, extras…)
      * con el `id` de cada opción para enviarlo en `option_ids` al crear un pedido.
      */
-    public function index(): AnonymousResourceCollection
+    public function index(MenuCache $menu): AnonymousResourceCollection
     {
-        $products = Product::orderable()
-            ->with(['category', 'modifierGroups.options'])
-            ->join('categories', 'categories.id', '=', 'products.category_id')
-            ->orderBy('categories.position')
-            ->orderBy('products.position')
-            ->select('products.*')
-            ->get();
+        $products = $menu->categories()
+            ->flatMap(fn (Category $category) => $category->products)
+            ->reject(fn (Product $product) => $product->isSoldOut())
+            ->values();
 
         return ProductResource::collection($products);
     }

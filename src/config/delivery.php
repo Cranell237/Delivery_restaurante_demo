@@ -52,6 +52,17 @@ return [
         'max' => 99999,
     ],
 
+    // Menú en caché (tienda web y GET /api/productos): segundos que vive la copia.
+    // Se borra antes si cambia el menú o el stock. 0 = sin caché.
+    'menu_cache_seconds' => (int) env('DELIVERY_MENU_CACHE_SECONDS', 60),
+
+    // Datos demo en el primer arranque del despliegue (comando delivery:demo).
+    'demo_data' => (bool) env('DEMO_DATA', false),
+
+    // Documentación Swagger/OpenAPI (/docs/api). En producción está cerrada
+    // salvo que se active a propósito (p. ej. para una demostración).
+    'api_docs' => (bool) env('DELIVERY_API_DOCS', false),
+
     // Comprobante PDF (caso práctico U3 T4): disco privado (storage/app/private),
     // nunca el público: solo se descarga pasando por la policy del pedido.
     'receipts' => [

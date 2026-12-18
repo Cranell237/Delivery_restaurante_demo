@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+use App\Models\Concerns\ClearsMenuCache;
 use Database\Factories\ModifierOptionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ModifierOption extends Model
 {
     /** @use HasFactory<ModifierOptionFactory> */
-    use BelongsToTenant, HasFactory;
+    use BelongsToTenant, ClearsMenuCache, HasFactory;
 
     protected function casts(): array
     {

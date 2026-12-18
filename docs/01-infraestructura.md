@@ -31,14 +31,16 @@ Delivery_restaurante_demo/
 ├── requerimientos.md           # checklist [x]/[ ] = fuente de verdad del avance
 ├── README.md                   # instalación en un equipo nuevo + troubleshooting
 ├── CLAUDE.md / .windsurfrules  # reglas para el asistente de IA
-├── docker-compose.yml
+├── compose.dev.yaml
 ├── docker/app/Dockerfile
 ├── .dockerignore
 ├── .gitignore
 └── src/                        # aplicación Laravel 13
 ```
 
-## 3. Servicios Docker (`docker-compose.yml`)
+> **Despliegue endurecido:** `compose.yaml` + `Dockerfile` (multi-etapa, sin root, Redis, red interna). Ver el [README](../README.md#despliegue-en-una-máquina-limpia). Lo que sigue describe el entorno de desarrollo.
+
+## 3. Servicios Docker (`compose.dev.yaml`)
 
 Prefijo de contenedores: `delivery-`. **Puertos del host distintos a los del proyecto base** (`8001/5174/5434`) para que ambos puedan correr a la vez.
 
@@ -65,7 +67,7 @@ Requisitos de infraestructura:
 | INF-08 | `queue` y `scheduler` usan `restart: unless-stopped` |
 | INF-09 | Variables de correo: `MAIL_MAILER=smtp`, `MAIL_HOST=mailpit`, `MAIL_PORT=1025` |
 | INF-10 | Nombres de la BD: `delivery_demo` / usuario `delivery` / password `secret` (solo para desarrollo) |
-| INF-11 | Después de `docker compose down && up -d` los datos siguen ahí (debe verificarse) |
+| INF-11 | Después de `docker compose -f compose.dev.yaml down && up -d` los datos siguen ahí (debe verificarse) |
 
 ## 4. Dockerfile (`docker/app/Dockerfile`)
 
@@ -107,17 +109,17 @@ La configuración es igual a la del proyecto base, pero con el puerto **5175**:
 ## 7. Comandos estándar (en Windows usar `-T`)
 
 ```bash
-docker compose build
-docker compose run --rm -T app composer install
-docker compose run --rm -T app php artisan key:generate
-docker compose up -d
-docker compose exec -T app php artisan migrate --seed
-docker compose exec -T app php artisan test
-docker compose exec -T app ./vendor/bin/pint
-docker compose exec -T db psql -U delivery -d delivery_demo
-docker compose logs -f queue
-docker compose down        # detener
-docker compose down -v     # reset total
+docker compose -f compose.dev.yaml build
+docker compose -f compose.dev.yaml run --rm -T app composer install
+docker compose -f compose.dev.yaml run --rm -T app php artisan key:generate
+docker compose -f compose.dev.yaml up -d
+docker compose -f compose.dev.yaml exec -T app php artisan migrate --seed
+docker compose -f compose.dev.yaml exec -T app php artisan test
+docker compose -f compose.dev.yaml exec -T app ./vendor/bin/pint
+docker compose -f compose.dev.yaml exec -T db psql -U delivery -d delivery_demo
+docker compose -f compose.dev.yaml logs -f queue
+docker compose -f compose.dev.yaml down        # detener
+docker compose -f compose.dev.yaml down -v     # reset total
 ```
 
 ## 8. URLs de desarrollo
@@ -134,6 +136,6 @@ docker compose down -v     # reset total
 | ID | Requisito |
 |---|---|
 | DOC-01 | El `README.md` incluye: stack, requisitos previos y puertos, instalación paso a paso **con `migrate --seed`**, credenciales demo, comandos útiles y una tabla de troubleshooting |
-| DOC-02 | Los puertos están documentados en **un solo lugar** y coinciden con `docker-compose.yml` |
+| DOC-02 | Los puertos están documentados en **un solo lugar** y coinciden con `compose.dev.yaml` |
 | DOC-03 | `requerimientos.md` se actualiza al terminar cada ítem |
 | DOC-04 | Cada fase termina con un commit de git |

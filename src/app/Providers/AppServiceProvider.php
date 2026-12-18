@@ -29,8 +29,9 @@ class AppServiceProvider extends ServiceProvider
         // Valor por defecto; ResolveTenant lo reemplaza en cada request web.
         View::share('currentTenant', null);
 
-        // Documentación Swagger/OpenAPI (Scramble, /docs/api): solo en desarrollo y tests.
-        // En producción responde 403 (no expone la estructura de la API).
-        Gate::define('viewApiDocs', fn (?User $user = null) => app()->environment('local', 'testing'));
+        // Documentación Swagger/OpenAPI (Scramble, /docs/api): abierta en desarrollo y tests.
+        // En producción responde 403 salvo DELIVERY_API_DOCS=true (no expone la estructura de la API).
+        Gate::define('viewApiDocs', fn (?User $user = null) => app()->environment('local', 'testing')
+            || config('delivery.api_docs'));
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * GET /api → índice público de la API: qué es, cómo autenticarse y qué
@@ -39,8 +40,8 @@ class IndexController extends Controller
                 ['method' => 'PUT', 'path' => '/api/pedidos/{id}/estado', 'auth' => true, 'description' => __('Cambiar el estado')],
                 ['method' => 'GET', 'path' => '/api/pedidos/{id}/comprobante', 'auth' => true, 'description' => __('PDF del comprobante')],
             ],
-            // Swagger/OpenAPI interactivo (Scramble). Solo existe en desarrollo.
-            'docs' => app()->environment('local') ? url('/docs/api') : null,
+            // Swagger/OpenAPI interactivo (Scramble), si está habilitado en este entorno.
+            'docs' => Gate::allows('viewApiDocs') ? url('/docs/api') : null,
             'examples' => 'docs/api.http',
         ], options: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     }

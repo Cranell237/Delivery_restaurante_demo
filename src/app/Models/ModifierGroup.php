@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToTenant;
+use App\Models\Concerns\ClearsMenuCache;
 use Database\Factories\ModifierGroupFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ModifierGroup extends Model
 {
     /** @use HasFactory<ModifierGroupFactory> */
-    use BelongsToTenant, HasFactory;
+    use BelongsToTenant, ClearsMenuCache, HasFactory;
 
     protected function casts(): array
     {

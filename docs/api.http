@@ -1,9 +1,9 @@
 ### API REST de Delivery Demo (Sanctum, sin estado)
 ### Se puede ejecutar con la extensión "REST Client" de VS Code o copiar a Postman.
-### El restaurante sale del token: las URLs van al dominio central (localhost:8002).
-### Versión visual e interactiva (Swagger): http://localhost:8002/docs/api
+### El restaurante sale del token: las URLs van al dominio central (localhost:8080).
+### Versión visual e interactiva (Swagger): http://localhost:8080/docs/api
 
-@base = http://localhost:8002/api
+@base = http://localhost:8080/api
 
 ### 0. Índice de la API (no pide token; también se abre en el navegador)
 GET {{base}}

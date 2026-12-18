@@ -1,26 +1,24 @@
-# Delivery_restaurante_demo — entorno de desarrollo
+# Delivery_restaurante_demo — entorno de DESARROLLO (recarga en caliente)
+#
+#   docker compose -f compose.dev.yaml up -d
+#
+# El despliegue endurecido es compose.yaml. Aquí sí hay bind mounts, Vite y puertos
+# de servicio, pero publicados solo en 127.0.0.1 (no los ve el resto de la red).
+# Credenciales: src/.env (copiado de src/.env.example), nunca en este archivo.
 # Puertos del host: app 8002 · vite 5175 · db 5435 · mailpit 8026 (UI) / 1026 (SMTP)
+name: delivery_restaurante_demo
 
 # Bloque reutilizable (ancla YAML): configuración común a app, queue y scheduler.
 x-laravel: &laravel
   build:
     context: .
-    dockerfile: docker/app/Dockerfile
+    dockerfile: docker/app/Dockerfile.dev
   image: delivery-app:dev
   working_dir: /var/www/html
   volumes:
     - ./src:/var/www/html            # código fuente (bind mount: lo editas en Windows)
     - vendor:/var/www/html/vendor    # dependencias PHP en volumen nativo (rápido)
-  environment:
-    DB_CONNECTION: pgsql
-    DB_HOST: db
-    DB_PORT: 5432
-    DB_DATABASE: delivery_demo
-    DB_USERNAME: delivery
-    DB_PASSWORD: secret
-    MAIL_MAILER: smtp
-    MAIL_HOST: mailpit
-    MAIL_PORT: 1025
+  environment:                       # la BD y el correo salen de src/.env
     PHP_CLI_SERVER_WORKERS: 4        # artisan serve atiende 4 requests en paralelo
   depends_on:
     db:
@@ -31,7 +29,7 @@ services:
     <<: *laravel
     container_name: delivery-app
     ports:
-      - "8002:8000"
+      - "127.0.0.1:8002:8000"
     # --no-reload: requerido para que PHP_CLI_SERVER_WORKERS funcione (cambios en .env → docker compose restart app)
     command: php artisan serve --host=0.0.0.0 --port=8000 --no-reload
 
@@ -56,7 +54,7 @@ services:
       - node_modules:/var/www/html/node_modules
       - vendor:/var/www/html/vendor:ro   # Vite importa el JS de Livewire desde vendor (solo lectura)
     ports:
-      - "5175:5175"
+      - "127.0.0.1:5175:5175"
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
     depends_on:
       - app
@@ -65,17 +63,14 @@ services:
     image: postgres:16-alpine
     container_name: delivery-db
     restart: unless-stopped
-    environment:
-      POSTGRES_DB: delivery_demo
-      POSTGRES_USER: delivery
-      POSTGRES_PASSWORD: secret
+    env_file: [src/.env]             # POSTGRES_DB, POSTGRES_USER y POSTGRES_PASSWORD
     ports:
-      - "5435:5432"
+      - "127.0.0.1:5435:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/db/init:/docker-entrypoint-initdb.d:ro   # crea la BD de tests la primera vez
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U delivery -d delivery_demo"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -84,8 +79,8 @@ services:
     image: axllent/mailpit
     container_name: delivery-mailpit
     ports:
-      - "8026:8025"   # bandeja web
-      - "1026:1025"   # SMTP
+      - "127.0.0.1:8026:8025"   # bandeja web
+      - "127.0.0.1:1026:1025"   # SMTP
 
 volumes:
   pgdata:

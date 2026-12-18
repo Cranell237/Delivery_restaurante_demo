@@ -2,6 +2,7 @@
 src/vendor/
 src/node_modules/
 src/.env
+.env
 src/public/build/
 src/public/hot
 src/storage/*.key
@@ -35,3 +36,6 @@ stitch_*.zip
 # Documento Word de usuarios y flujo (local) y archivos de bloqueo de Office
 Usuarios_y_flujo_Delivery_Demo.docx
 ~$*
+
+# Informe y ficha de la entrega (se suben a Moodle, no a Git)
+informe/

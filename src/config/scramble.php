@@ -62,10 +62,9 @@ API REST sin estado de **Delivery Demo** (caso práctico U3 T4). Responde siempr
 
 **Cómo autenticarse**
 
-1. Llama a `POST /api/login` con `restaurant` (slug: `pizzeria`, `sushi`…), `email` y `password`.
+1. Abre `POST /login`, pulsa **Try it out** y luego **Execute** (ya trae un usuario demo).
 2. Copia el `token` de la respuesta.
-3. En cualquier endpoint protegido, pégalo en el recuadro **Auth → Token** del panel derecho
-   (queda guardado para los demás) y pulsa **Send API Request**.
+3. Pulsa **Authorize** (arriba a la derecha), pega el token y confirma: sirve para todos los endpoints.
 
 El restaurante se toma del token: no hace falta subdominio. Usuarios demo: `cliente@pizzeria.test`,
 `staff@pizzeria.test`, `courier@pizzeria.test`, `admin@pizzeria.test` (contraseña `password`).
@@ -86,37 +85,16 @@ MD,
         'enabled' => env('SCRAMBLE_DEV_TOOLS', env('APP_DEBUG', false)),
     ],
 
-    'renderer' => 'elements',
+    // Pantalla de /docs/api: Swagger UI (resources/views/api/swagger.blade.php).
+    'renderer' => 'swagger',
 
     'renderers' => [
-        /*
-         * Stoplight Elements config options: https://docs.stoplight.io/docs/elements/b074dc47b2826-elements-configuration-options
-         */
-        'elements' => [
-            'view' => 'scramble::docs',
-            'theme' => 'light',
-            'hideTryIt' => false,
-            'hideSchemas' => false,
-            'logo' => '',
-            'tryItCredentialsPolicy' => 'include',
-            'layout' => 'responsive',
-            'router' => 'hash',
-        ],
-        /*
-         * Scalar API reference config options: https://scalar.com/products/api-references/configuration
-         */
-        'scalar' => [
-            'view' => 'scramble::scalar',
-            'cdn' => 'https://cdn.jsdelivr.net/npm/@scalar/api-reference',
-            'theme' => 'laravel',
-            'proxyUrl' => 'https://proxy.scalar.com',
-            'darkMode' => false,
-            'showDeveloperTools' => 'never',
-            'agent' => ['disabled' => true],
-            'credentials' => 'include',
-        ],
-        'fabric' => [
-            'view' => 'scramble::fabric',
+        // Al cambiar la versión hay que recalcular las dos huellas (SRI) de sus archivos.
+        'swagger' => [
+            'view' => 'api.swagger',
+            'cdn' => 'https://unpkg.com/swagger-ui-dist@5.36.0',
+            'css_integrity' => 'sha384-z/AtSaOHGn5MJ5auAHXUypohywlIWLBZo1jeGmhdpVIbCnFhxAH92cwdV41oyINc',
+            'js_integrity' => 'sha384-fUpRgC19yPykTqzdrUbdAg8NTiu16NEKf9U12J+IJWCg8/1mEI8f2+PEIz60Wyd+',
         ],
     ],
 

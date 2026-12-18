@@ -225,13 +225,15 @@ API JSON sin estado con tokens de **Laravel Sanctum** (prefijo `/api`, dominio c
 
 Errores: 401 sin token, 403 sin permiso, 404 fuera de su restaurante, 422 con el detalle de validación o de la regla de negocio (`errors.order`). Ejemplos listos para usar en [`docs/api.http`](docs/api.http) (extensión REST Client de VS Code o Postman).
 
-### Documentación interactiva (Swagger / OpenAPI)
+### Documentación interactiva (Swagger UI)
 
-**http://localhost:8080/docs/api** — generada automáticamente por [Scramble](https://scramble.dedoc.co) a partir del código (rutas, Form Requests y API Resources), así que siempre coincide con la API real. Muestra cada endpoint con sus campos, ejemplos y respuestas, y permite probarlo desde el navegador:
+**http://localhost:8080/docs/api** — [Swagger UI](https://swagger.io/tools/swagger-ui/) con un documento OpenAPI que [Scramble](https://scramble.dedoc.co) genera a partir del código (rutas, Form Requests y API Resources), así que siempre coincide con la API real. Muestra cada endpoint con sus campos, ejemplos y respuestas, y permite probarlo desde el navegador:
 
-1. Abre **Autenticación → Iniciar sesión** y pulsa **Send API Request** (ya trae `cliente@pizzeria.test`).
+1. Abre `POST /login`, pulsa **Try it out** y luego **Execute** (ya trae `cliente@pizzeria.test`).
 2. Copia el `token` de la respuesta.
-3. En cualquier otro endpoint pégalo en **Auth → Token** (queda guardado) y envía.
+3. Pulsa **Authorize**, pega el token y confirma: queda guardado para todos los endpoints.
+
+La pantalla se carga desde un CDN (versión fija, con verificación de integridad), así que necesita internet.
 
 El documento OpenAPI en JSON está en `/docs/api.json` (se importa en Postman o Insomnia), o se exporta con `php artisan scramble:export`. En desarrollo siempre está disponible; en producción responde 403 salvo `DELIVERY_API_DOCS=true` (así viene en `.env.example`, para poder evaluarlo).
 

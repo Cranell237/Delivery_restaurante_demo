@@ -5,7 +5,7 @@ namespace Tests\Feature\Api;
 use Tests\TestCase;
 
 /**
- * Documentación Swagger/OpenAPI generada por Scramble (/docs/api): visible en
+ * Swagger UI (/docs/api) con el OpenAPI que genera Scramble: visible en
  * desarrollo, bloqueada en producción (gate viewApiDocs en AppServiceProvider).
  */
 class ApiDocsTest extends TestCase
@@ -34,7 +34,11 @@ class ApiDocsTest extends TestCase
 
     public function test_docs_page_renders_in_development(): void
     {
-        $this->get($this->central('/docs/api'))->assertOk()->assertSee('Delivery Demo · API');
+        $this->get($this->central('/docs/api'))
+            ->assertOk()
+            ->assertSee('Delivery Demo · API')
+            ->assertSee('SwaggerUIBundle')
+            ->assertDontSee('stoplight');
     }
 
     public function test_docs_are_hidden_in_production(): void

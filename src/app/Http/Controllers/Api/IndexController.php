@@ -40,7 +40,7 @@ class IndexController extends Controller
                 ['method' => 'PUT', 'path' => '/api/pedidos/{id}/estado', 'auth' => true, 'description' => __('Cambiar el estado')],
                 ['method' => 'GET', 'path' => '/api/pedidos/{id}/comprobante', 'auth' => true, 'description' => __('PDF del comprobante')],
             ],
-            // Swagger/OpenAPI interactivo (Scramble), si está habilitado en este entorno.
+            // Swagger UI (OpenAPI generado por Scramble), si está habilitado en este entorno.
             'docs' => Gate::allows('viewApiDocs') ? url('/docs/api') : null,
             'examples' => 'docs/api.http',
         ], options: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
